@@ -1,0 +1,3333 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学習ツール</title>
+<style>
+  /* ========== Theme Variables (Monochrome White / Black) ========== */
+  :root,
+  [data-theme="light"] {
+    --bg: #ffffff;
+    --bg-subtle: #f6f6f6;
+    --bg-hover: #ededed;
+    --bg-active: #e4e4e4;
+    --fg: #111111;
+    --fg-muted: #666666;
+    --fg-faint: #999999;
+    --border: #e3e3e3;
+    --border-strong: #c4c4c4;
+    --accent: #111111;
+    --accent-fg: #ffffff;
+    --accent-hover: #2c2c2c;
+    --grid-line: #d0d0d0;
+    --grid-frame: #8a8a8a;
+    --sheet-bg: #ffffff;
+    --today-bg: #f6f6f6;
+    --input-bg: #ffffff;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0c0c0c;
+    --bg-subtle: #161616;
+    --bg-hover: #212121;
+    --bg-active: #2c2c2c;
+    --fg: #f2f2f2;
+    --fg-muted: #969696;
+    --fg-faint: #5e5e5e;
+    --border: #262626;
+    --border-strong: #404040;
+    --accent: #f2f2f2;
+    --accent-fg: #0c0c0c;
+    --accent-hover: #d8d8d8;
+    --grid-line: #2d2d2d;
+    --grid-frame: #5c5c5c;
+    --sheet-bg: #111111;
+    --today-bg: #151515;
+    --input-bg: #111111;
+  }
+
+  /* ========== Reset & Base ========== */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.18s ease, color 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    outline: none;
+  }
+
+  button {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 1.5px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* ========== Header ========== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 6px 8px;
+    margin-left: -8px;
+    border-radius: 6px;
+    transition: background-color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .brand:hover {
+    background: var(--bg-hover);
+  }
+
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--fg);
+    flex-shrink: 0;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-tab {
+    font-size: 13px;
+    color: var(--fg-muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .nav-tab:hover {
+    color: var(--fg);
+    background: var(--bg-subtle);
+  }
+
+  .nav-tab.active {
+    color: var(--accent-fg);
+    background: var(--accent);
+    font-weight: 500;
+  }
+
+  /* Theme Switcher (White / Black) */
+  .theme-switch {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px;
+    background: var(--bg-subtle);
+    flex-shrink: 0;
+  }
+
+  .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 5px;
+    color: var(--fg-muted);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .theme-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .theme-btn.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 500;
+  }
+
+  /* ========== Main Container ========== */
+  .main {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 20px 48px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .view {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .view.active {
+    display: flex;
+  }
+
+  /* ========== Shared Controls ========== */
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px;
+    background: var(--bg-subtle);
+  }
+
+  .seg-btn {
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 5px;
+    color: var(--fg-muted);
+    white-space: nowrap;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .seg-btn:hover {
+    color: var(--fg);
+  }
+
+  .seg-btn.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 500;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 6px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    white-space: nowrap;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .btn:active {
+    background: var(--bg-active);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-ghost {
+    border-color: transparent;
+    color: var(--fg-muted);
+  }
+
+  .btn-ghost:hover {
+    color: var(--fg);
+    background: var(--bg-hover);
+    border-color: transparent;
+  }
+
+  .btn.confirming {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  .field-select,
+  .field-input {
+    font-size: 12px;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--fg);
+    transition: border-color 0.14s ease;
+  }
+
+  .field-select:hover,
+  .field-input:hover {
+    border-color: var(--border-strong);
+  }
+
+  .field-select:focus,
+  .field-input:focus {
+    border-color: var(--fg);
+  }
+
+  .field-select option {
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ========== Home (Tool Selector) ========== */
+  .home-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 920px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 0 48px;
+  }
+
+  .home-head {
+    margin-bottom: 32px;
+  }
+
+  .home-title {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+
+  .home-sub {
+    font-size: 13px;
+    color: var(--fg-muted);
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    padding: 26px 24px 22px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+    min-height: 204px;
+  }
+
+  .tool-card:hover {
+    border-color: var(--fg);
+    background: var(--bg-subtle);
+    transform: translateY(-2px);
+  }
+
+  .tool-card:active {
+    transform: translateY(0);
+  }
+
+  .tool-card-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .tool-icon {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    transition: border-color 0.16s ease;
+  }
+
+  .tool-card:hover .tool-icon {
+    border-color: var(--border-strong);
+  }
+
+  .tool-icon svg {
+    width: 19px;
+    height: 19px;
+    stroke: var(--fg);
+  }
+
+  .tool-key {
+    font-size: 11px;
+    color: var(--fg-faint);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tool-card h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  .tool-card p {
+    font-size: 13px;
+    color: var(--fg-muted);
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+
+  .tool-card-foot {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--fg-faint);
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .tool-card:hover .tool-card-arrow {
+    color: var(--fg);
+    transform: translateX(3px);
+  }
+
+  .tool-card-arrow {
+    transition: transform 0.16s ease, color 0.16s ease;
+  }
+
+  /* ========== Tool 1: 原稿用紙・文字数カウンター ========== */
+  .genko-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .genko-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .genko-title-input {
+    width: 170px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .genko-goal-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--fg-muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0 8px;
+    height: 30px;
+    background: var(--input-bg);
+  }
+
+  .genko-goal-wrap input {
+    width: 52px;
+    text-align: right;
+    font-size: 12px;
+    color: var(--fg);
+  }
+
+  .genko-goal-wrap input::-webkit-inner-spin-button,
+  .genko-goal-wrap input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+  }
+
+  .genko-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    margin-bottom: 14px;
+  }
+
+  .stat-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 20px;
+  }
+
+  .stat-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--fg-muted);
+  }
+
+  .stat-val {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--fg);
+    letter-spacing: -0.01em;
+  }
+
+  .stat-val.sm {
+    font-size: 14px;
+  }
+
+  .save-status {
+    font-size: 11px;
+    color: var(--fg-faint);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .progress-track.active {
+    display: block;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--fg);
+    width: 0%;
+    transition: width 0.2s ease;
+  }
+
+  .genko-workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    min-height: 480px;
+  }
+
+  .genko-workspace[data-mode="split"] {
+    grid-template-columns: minmax(280px, 0.9fr) minmax(320px, 1.35fr);
+  }
+
+  .genko-workspace[data-mode="edit"] .genko-preview-pane {
+    display: none;
+  }
+
+  .genko-workspace[data-mode="sheet"] .genko-editor-pane {
+    display: none;
+  }
+
+  .genko-editor-pane {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    overflow: hidden;
+  }
+
+  .genko-textarea {
+    flex: 1;
+    width: 100%;
+    min-height: 460px;
+    padding: 18px 20px;
+    font-size: 15px;
+    line-height: 1.9;
+    resize: vertical;
+    color: var(--fg);
+    background: transparent;
+  }
+
+  .genko-textarea::placeholder {
+    color: var(--fg-faint);
+  }
+
+  .genko-editor-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+    font-size: 11px;
+    color: var(--fg-faint);
+  }
+
+  .genko-preview-pane {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    padding: 16px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    max-height: 76vh;
+  }
+
+  .genko-workspace[data-mode="sheet"] .genko-preview-pane {
+    max-height: none;
+  }
+
+  .sheet-wrap {
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .sheet-meta {
+    font-size: 11px;
+    color: var(--fg-faint);
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .genko-sheet {
+    --cell: clamp(17px, 1.85vw, 25px);
+    background: var(--sheet-bg);
+    border: 1.5px solid var(--grid-frame);
+    padding: 12px;
+    display: inline-flex;
+    flex-direction: row-reverse;
+    align-items: stretch;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "MS PMincho", Georgia, serif;
+  }
+
+  .genko-workspace[data-mode="sheet"] .genko-sheet {
+    --cell: clamp(18px, 2.6vw, 30px);
+    padding: 14px;
+  }
+
+  .genko-half {
+    display: flex;
+    flex-direction: row-reverse;
+    border: 1px solid var(--grid-frame);
+  }
+
+  .genko-spine {
+    width: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 36px 0;
+    flex-shrink: 0;
+  }
+
+  .genko-gyobi {
+    width: 8px;
+    height: 12px;
+    border-left: 1px solid var(--grid-frame);
+    border-right: 1px solid var(--grid-frame);
+    position: relative;
+  }
+
+  .genko-gyobi::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1px solid var(--grid-frame);
+  }
+
+  .genko-col {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--grid-line);
+  }
+
+  .genko-col:last-child {
+    border-left: none;
+  }
+
+  /* Slight row gap between columns for authentic manuscript feel */
+  .genko-half .genko-col + .genko-col {
+    margin-right: 2px;
+    border-right: 1px solid var(--grid-line);
+  }
+
+  .genko-cell {
+    width: var(--cell);
+    height: var(--cell);
+    border-bottom: 1px solid var(--grid-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: calc(var(--cell) * 0.62);
+    line-height: 1;
+    color: var(--fg);
+    overflow: visible;
+  }
+
+  .genko-cell:last-child {
+    border-bottom: none;
+  }
+
+  /* Subtle center mark at row 10 */
+  .genko-cell:nth-child(10) {
+    border-bottom-color: var(--grid-frame);
+  }
+
+  .vchar {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    display: inline-block;
+    line-height: 1;
+  }
+
+  .vchar.rot {
+    text-orientation: mixed;
+  }
+
+  .vchar.punct {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    font-size: calc(var(--cell) * 0.56);
+    writing-mode: vertical-rl;
+  }
+
+  .vhang {
+    position: absolute;
+    bottom: -1px;
+    right: 0px;
+    font-size: calc(var(--cell) * 0.44);
+    line-height: 1;
+    writing-mode: vertical-rl;
+    pointer-events: none;
+  }
+
+  /* ========== Tool 2: 時間割＆チャイムタイマー ========== */
+  .timer-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 28px 24px;
+    background: var(--bg-subtle);
+    margin-bottom: 24px;
+  }
+
+  .timer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .timer-status-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-badge {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .status-badge.muted {
+    background: transparent;
+    color: var(--fg-muted);
+    border: 1px solid var(--border-strong);
+  }
+
+  .timer-subject {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .timer-clock-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--fg-muted);
+  }
+
+  .timer-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .countdown-val {
+    font-size: clamp(44px, 8vw, 72px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .countdown-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    font-size: 13px;
+    color: var(--fg-muted);
+  }
+
+  .countdown-next {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  .timer-progress {
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 22px;
+  }
+
+  .timer-progress-fill {
+    height: 100%;
+    background: var(--fg);
+    width: 0%;
+    transition: width 0.4s linear;
+  }
+
+  .tt-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .tt-hint {
+    font-size: 12px;
+    color: var(--fg-faint);
+  }
+
+  .tt-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+
+  .tt-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .tt-table th,
+  .tt-table td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .tt-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .tt-table th:last-child,
+  .tt-table td:last-child {
+    border-right: none;
+  }
+
+  .tt-table thead th {
+    padding: 10px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fg-muted);
+    background: var(--bg-subtle);
+  }
+
+  .tt-table thead th.col-time {
+    width: 112px;
+  }
+
+  .tt-table thead th.today {
+    color: var(--fg);
+    box-shadow: inset 0 -2px 0 var(--fg);
+  }
+
+  .tt-time-cell {
+    padding: 10px 8px;
+    background: var(--bg-subtle);
+  }
+
+  .tt-period-label {
+    font-size: 12px;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .tt-period-range {
+    font-size: 11px;
+    color: var(--fg-muted);
+    display: block;
+  }
+
+  .tt-subject-cell {
+    padding: 0;
+    height: 58px;
+    transition: background-color 0.14s ease;
+  }
+
+  .tt-subject-cell.today {
+    background: var(--today-bg);
+  }
+
+  .tt-subject-cell.current {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .tt-subject-cell input {
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 8px;
+    color: inherit;
+    background: transparent;
+  }
+
+  .tt-subject-cell input::placeholder {
+    color: var(--fg-faint);
+    font-weight: 400;
+    font-size: 12px;
+  }
+
+  .tt-subject-cell.current input::placeholder {
+    color: var(--accent-fg);
+    opacity: 0.55;
+  }
+
+  .tt-subject-cell input:focus {
+    outline: 1.5px solid var(--fg);
+    outline-offset: -2px;
+  }
+
+  .tt-subject-cell.current input:focus {
+    outline-color: var(--accent-fg);
+  }
+
+  /* Break indicator row */
+  .tt-break-row td {
+    padding: 5px 10px;
+    font-size: 11px;
+    color: var(--fg-faint);
+    background: var(--bg-subtle);
+    letter-spacing: 0.04em;
+  }
+
+  .tt-break-row.current td {
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 500;
+  }
+
+  /* Time Editor Panel */
+  .schedule-editor {
+    margin-top: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    background: var(--bg-subtle);
+  }
+
+  .schedule-editor-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .schedule-editor-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .schedule-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .schedule-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .schedule-row-label {
+    font-size: 12px;
+    font-weight: 500;
+    width: 48px;
+  }
+
+  .schedule-row input[type="time"] {
+    font-size: 13px;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--fg);
+  }
+
+  .schedule-row input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: opacity(0.5);
+  }
+  [data-theme="dark"] .schedule-row input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) opacity(0.6);
+  }
+
+  .schedule-sep {
+    color: var(--fg-faint);
+    font-size: 12px;
+  }
+
+  .schedule-editor-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--fg-muted);
+    cursor: pointer;
+  }
+
+  .check-label input {
+    accent-color: var(--fg);
+    width: 14px;
+    height: 14px;
+  }
+
+  /* ========== Tool 3: シンプル電卓・単位変換 ========== */
+  .calc-subnav {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .calc-wrap {
+    max-width: 360px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .calc-box {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    background: var(--bg);
+  }
+
+  .calc-display {
+    padding: 14px 12px 18px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color 0.14s ease;
+  }
+
+  .calc-display:hover {
+    background: var(--bg-subtle);
+  }
+
+  .calc-expr {
+    font-size: 13px;
+    color: var(--fg-muted);
+    min-height: 20px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-bottom: 4px;
+  }
+
+  .calc-val {
+    font-size: 40px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .calc-val::-webkit-scrollbar {
+    display: none;
+  }
+
+  .calc-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .calc-key {
+    height: 58px;
+    border-radius: 9px;
+    font-size: 19px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.06s ease;
+  }
+
+  .calc-key:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .calc-key:active {
+    background: var(--bg-active);
+    transform: scale(0.97);
+  }
+
+  .calc-key.fn {
+    background: var(--bg-subtle);
+    color: var(--fg-muted);
+    font-size: 15px;
+  }
+
+  .calc-key.fn:hover {
+    color: var(--fg);
+    background: var(--bg-hover);
+  }
+
+  .calc-key.op {
+    background: var(--bg-subtle);
+    font-size: 21px;
+  }
+
+  .calc-key.op.selected {
+    border-color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--fg);
+  }
+
+  .calc-key.eq {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+    font-size: 22px;
+  }
+
+  .calc-key.eq:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .calc-history {
+    margin-top: 18px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  .calc-history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--fg-faint);
+    margin-bottom: 6px;
+  }
+
+  .calc-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .calc-hist-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--fg-muted);
+    text-align: left;
+  }
+
+  .calc-hist-item:hover {
+    background: var(--bg-subtle);
+    color: var(--fg);
+  }
+
+  .calc-hist-res {
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  /* Unit Converter */
+  .unit-wrap {
+    max-width: 600px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .unit-cats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  .unit-cat {
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--fg-muted);
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .unit-cat:hover {
+    color: var(--fg);
+    border-color: var(--border-strong);
+  }
+
+  .unit-cat.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  .unit-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    background: var(--bg);
+    margin-bottom: 18px;
+  }
+
+  .unit-row {
+    display: grid;
+    grid-template-columns: 1fr 165px;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .unit-input {
+    width: 100%;
+    font-size: 26px;
+    font-weight: 500;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--fg);
+    letter-spacing: -0.01em;
+  }
+
+  .unit-input:focus {
+    border-color: var(--fg);
+  }
+
+  .unit-select {
+    width: 100%;
+    height: 54px;
+    font-size: 14px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    color: var(--fg);
+  }
+
+  .unit-select:focus {
+    border-color: var(--fg);
+  }
+
+  .unit-select option {
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .unit-swap-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 12px 0;
+  }
+
+  .unit-formula {
+    font-size: 12px;
+    color: var(--fg-faint);
+  }
+
+  .unit-all {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .unit-all-row {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    text-align: left;
+    background: var(--bg);
+    transition: background-color 0.12s ease;
+  }
+
+  .unit-all-row:last-child {
+    border-bottom: none;
+  }
+
+  .unit-all-row:hover {
+    background: var(--bg-subtle);
+  }
+
+  .unit-all-name {
+    color: var(--fg-muted);
+  }
+
+  .unit-all-val {
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  /* ========== Responsive ========== */
+  @media (max-width: 860px) {
+    .tool-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .tool-card {
+      min-height: auto;
+      padding: 20px;
+    }
+
+    .tool-card-top {
+      margin-bottom: 14px;
+    }
+
+    .genko-workspace[data-mode="split"] {
+      grid-template-columns: 1fr;
+    }
+
+    .genko-sheet {
+      --cell: 20px;
+      padding: 10px;
+    }
+
+    .genko-workspace[data-mode="sheet"] .genko-sheet {
+      --cell: 22px;
+    }
+
+    .countdown-info {
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .topbar-inner {
+      padding: 0 12px;
+    }
+
+    .main {
+      padding: 18px 12px 36px;
+    }
+
+    .nav-tab {
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    .theme-btn span {
+      display: none;
+    }
+
+    .unit-row {
+      grid-template-columns: 1fr;
+    }
+
+    .unit-select {
+      height: 44px;
+    }
+
+    .timer-card {
+      padding: 20px 16px;
+    }
+
+    .genko-title-input {
+      width: 130px;
+    }
+  }
+
+  /* ========== Print (Genkouyoushi clean output) ========== */
+  @media print {
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    .topbar,
+    .genko-toolbar,
+    .genko-stats,
+    .genko-editor-pane,
+    .toast,
+    .view:not(#view-genko) {
+      display: none !important;
+    }
+    .main {
+      max-width: none;
+      padding: 0;
+    }
+    #view-genko {
+      display: block !important;
+    }
+    .genko-workspace {
+      display: block !important;
+    }
+    .genko-preview-pane {
+      display: flex !important;
+      border: none;
+      background: #ffffff;
+      padding: 0;
+      max-height: none;
+      overflow: visible;
+    }
+    .sheet-wrap {
+      page-break-after: always;
+      break-after: page;
+    }
+    .sheet-wrap:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .genko-sheet {
+      --cell: 28px;
+      background: #ffffff !important;
+      border-color: #333333 !important;
+    }
+    .genko-cell {
+      color: #000000 !important;
+      border-color: #999999 !important;
+    }
+    .genko-col {
+      border-color: #999999 !important;
+    }
+    .genko-half {
+      border-color: #333333 !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="brand-home" aria-label="ホームに戻る">
+        <span class="brand-dot"></span>
+        <span>学習ツール</span>
+      </button>
+
+      <nav class="nav-tabs hidden" id="nav-tabs" aria-label="ツール切替">
+        <button type="button" class="nav-tab" data-view="home">一覧</button>
+        <button type="button" class="nav-tab" data-view="genko">原稿用紙</button>
+        <button type="button" class="nav-tab" data-view="timetable">時間割</button>
+        <button type="button" class="nav-tab" data-view="calc">電卓・単位</button>
+      </nav>
+
+      <div class="theme-switch" role="group" aria-label="テーマ切替">
+        <button type="button" class="theme-btn active" data-theme-set="light" title="ホワイトテーマ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <span>ホワイト</span>
+        </button>
+        <button type="button" class="theme-btn" data-theme-set="dark" title="ブラックテーマ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span>ブラック</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ==================== HOME ==================== -->
+    <section id="view-home" class="view active" aria-label="ツール選択">
+      <div class="home-wrap">
+        <div class="home-head">
+          <h1 class="home-title">使うツールを選んでください</h1>
+          <p class="home-sub">データはブラウザに自動保存されます。右上でホワイト・ブラックを切り替えられます。</p>
+        </div>
+
+        <div class="tool-grid">
+          <button type="button" class="tool-card" data-open="genko">
+            <div class="tool-card-top">
+              <div class="tool-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="3" width="16" height="18" rx="1.5"></rect>
+                  <line x1="12" y1="3" x2="12" y2="21"></line>
+                  <line x1="8" y1="3" x2="8" y2="21"></line>
+                  <line x1="16" y1="3" x2="16" y2="21"></line>
+                  <line x1="4" y1="9" x2="20" y2="9"></line>
+                  <line x1="4" y1="15" x2="20" y2="15"></line>
+                </svg>
+              </div>
+              <span class="tool-key num">1</span>
+            </div>
+            <h2>原稿用紙・文字数カウンター</h2>
+            <p>作文やレポートの下書き用。縦書きプレビューと自動保存つき。</p>
+            <div class="tool-card-foot">
+              <span id="home-genko-meta" class="num">0文字</span>
+              <span class="tool-card-arrow">→</span>
+            </div>
+          </button>
+
+          <button type="button" class="tool-card" data-open="timetable">
+            <div class="tool-card-top">
+              <div class="tool-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15.5 14"></polyline>
+                </svg>
+              </div>
+              <span class="tool-key num">2</span>
+            </div>
+            <h2>時間割＆チャイムタイマー</h2>
+            <p>週の時間割と、次のチャイムまでの残り時間をリアルタイム表示。</p>
+            <div class="tool-card-foot">
+              <span id="home-tt-meta" class="num">--:--</span>
+              <span class="tool-card-arrow">→</span>
+            </div>
+          </button>
+
+          <button type="button" class="tool-card" data-open="calc">
+            <div class="tool-card-top">
+              <div class="tool-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+                  <line x1="8" y1="8" x2="16" y2="8"></line>
+                  <line x1="8" y1="13" x2="10" y2="13"></line>
+                  <line x1="14" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="10" y2="17"></line>
+                  <line x1="14" y1="17" x2="16" y2="17"></line>
+                </svg>
+              </div>
+              <span class="tool-key num">3</span>
+            </div>
+            <h2>電卓・単位変換</h2>
+            <p>シンプルな計算と、長さ・重さ・面積・体積・温度などの単位変換。</p>
+            <div class="tool-card-foot">
+              <span>8種類の単位に対応</span>
+              <span class="tool-card-arrow">→</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TOOL 1: GENKOUYOUSHI ==================== -->
+    <section id="view-genko" class="view" aria-label="原稿用紙・文字数カウンター">
+      <div class="genko-toolbar">
+        <div class="genko-group">
+          <select id="draft-select" class="field-select" aria-label="下書きを選択"></select>
+          <button type="button" class="btn" id="draft-new" title="新しい下書きを追加">＋</button>
+          <input type="text" id="genko-title" class="field-input genko-title-input" placeholder="タイトル">
+        </div>
+
+        <div class="genko-group">
+          <div class="seg" role="group" aria-label="表示切替">
+            <button type="button" class="seg-btn" data-gmode="edit">入力</button>
+            <button type="button" class="seg-btn active" data-gmode="split">分割</button>
+            <button type="button" class="seg-btn" data-gmode="sheet">原稿</button>
+          </div>
+
+          <select id="genko-size" class="field-select" aria-label="原稿用紙サイズ">
+            <option value="400">400字 (20×20)</option>
+            <option value="200">200字 (20×10)</option>
+          </select>
+
+          <label class="genko-goal-wrap">
+            <span>目標</span>
+            <input type="number" id="genko-goal" class="num" min="0" max="99999" step="50" placeholder="0">
+            <span>字</span>
+          </label>
+        </div>
+
+        <div class="genko-group">
+          <button type="button" class="btn" id="genko-copy">コピー</button>
+          <button type="button" class="btn" id="genko-export">.txt</button>
+          <button type="button" class="btn" id="genko-print">印刷</button>
+          <button type="button" class="btn btn-ghost" id="genko-clear">消去</button>
+        </div>
+      </div>
+
+      <div class="genko-stats">
+        <div class="stat-list">
+          <div class="stat-item">
+            <span class="stat-val num" id="stat-chars">0</span>
+            <span>文字</span>
+          </div>
+          <div class="stat-item">
+            <span>空白除く</span>
+            <span class="stat-val sm num" id="stat-nospace">0</span>
+          </div>
+          <div class="stat-item">
+            <span>段落</span>
+            <span class="stat-val sm num" id="stat-paras">0</span>
+          </div>
+          <div class="stat-item">
+            <span>原稿用紙</span>
+            <span class="stat-val sm num" id="stat-sheets">0.0枚</span>
+            <span class="num" id="stat-cols">(0行)</span>
+          </div>
+          <div class="stat-item hidden" id="stat-goal-wrap">
+            <span>目標まで</span>
+            <span class="stat-val sm num" id="stat-goal-remain">0</span>
+          </div>
+        </div>
+        <span class="save-status" id="genko-saved">自動保存</span>
+        <div class="progress-track" id="genko-progress-track">
+          <div class="progress-fill" id="genko-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="genko-workspace" id="genko-workspace" data-mode="split">
+        <div class="genko-editor-pane">
+          <textarea id="genko-textarea" class="genko-textarea" placeholder="ここに本文を入力してください。&#10;改行すると原稿用紙でも次の行へ移ります。"></textarea>
+          <div class="genko-editor-foot">
+            <button type="button" class="btn btn-ghost" id="genko-indent" style="padding:2px 6px;font-size:11px;">字下げ（　）を挿入</button>
+            <button type="button" class="btn btn-ghost hidden" id="draft-delete" style="padding:2px 6px;font-size:11px;">この下書きを削除</button>
+          </div>
+        </div>
+
+        <div class="genko-preview-pane" id="genko-preview" aria-label="縦書き原稿用紙プレビュー"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TOOL 2: TIMETABLE & CHIME ==================== -->
+    <section id="view-timetable" class="view" aria-label="時間割とチャイムタイマー">
+      <div class="timer-card">
+        <div class="timer-top">
+          <div class="timer-status-row">
+            <span class="status-badge" id="tt-status-badge">--</span>
+            <span class="timer-subject" id="tt-current-subject"></span>
+          </div>
+          <div class="timer-clock-wrap">
+            <span id="tt-now" class="num">--</span>
+            <button type="button" class="btn" id="tt-sound-btn" aria-pressed="false">チャイム音: OFF</button>
+          </div>
+        </div>
+
+        <div class="timer-body">
+          <div class="countdown-val num" id="tt-countdown">--:--</div>
+          <div class="countdown-info">
+            <span class="countdown-next" id="tt-next-label">--</span>
+            <span id="tt-next-sub" class="num"></span>
+          </div>
+        </div>
+
+        <div class="timer-progress">
+          <div class="timer-progress-fill" id="tt-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="tt-bar">
+        <span class="tt-hint">各マスをクリックすると教科名を直接編集できます（自動保存）</span>
+        <div class="genko-group">
+          <button type="button" class="btn" id="tt-toggle-editor">時刻を編集</button>
+        </div>
+      </div>
+
+      <div class="tt-table-wrap">
+        <table class="tt-table" id="tt-table"></table>
+      </div>
+
+      <div class="schedule-editor hidden" id="tt-editor">
+        <div class="schedule-editor-head">
+          <span class="schedule-editor-title">チャイム時刻の設定</span>
+          <div class="genko-group">
+            <button type="button" class="btn" data-preset="45">45分 (小学)</button>
+            <button type="button" class="btn" data-preset="50">50分 (中高)</button>
+            <button type="button" class="btn" data-preset="90">90分 (大学)</button>
+          </div>
+        </div>
+
+        <div class="schedule-rows" id="tt-schedule-rows"></div>
+
+        <div class="schedule-editor-foot">
+          <div class="genko-group">
+            <button type="button" class="btn" id="tt-add-period">＋ 時限を追加</button>
+            <label class="check-label">
+              <input type="checkbox" id="tt-show-sat">
+              <span>土曜日を表示</span>
+            </label>
+          </div>
+          <div class="genko-group">
+            <button type="button" class="btn btn-ghost" id="tt-clear-subjects">教科をすべて消去</button>
+            <button type="button" class="btn btn-primary" id="tt-close-editor">完了</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TOOL 3: CALCULATOR & UNIT CONVERTER ==================== -->
+    <section id="view-calc" class="view" aria-label="電卓と単位変換">
+      <div class="calc-subnav">
+        <div class="seg" role="group" aria-label="電卓・単位切替">
+          <button type="button" class="seg-btn active" data-cmode="calc">電卓</button>
+          <button type="button" class="seg-btn" data-cmode="unit">単位変換</button>
+        </div>
+      </div>
+
+      <!-- Calculator -->
+      <div id="pane-calc" class="calc-wrap">
+        <div class="calc-box">
+          <div class="calc-display" id="calc-display" title="クリックで結果をコピー">
+            <div class="calc-expr num" id="calc-expr"></div>
+            <div class="calc-val num" id="calc-val">0</div>
+          </div>
+
+          <div class="calc-keys" id="calc-keys">
+            <button type="button" class="calc-key fn" data-act="clear">C</button>
+            <button type="button" class="calc-key fn" data-act="back">⌫</button>
+            <button type="button" class="calc-key fn" data-act="percent">%</button>
+            <button type="button" class="calc-key op" data-op="/">÷</button>
+
+            <button type="button" class="calc-key num" data-num="7">7</button>
+            <button type="button" class="calc-key num" data-num="8">8</button>
+            <button type="button" class="calc-key num" data-num="9">9</button>
+            <button type="button" class="calc-key op" data-op="*">×</button>
+
+            <button type="button" class="calc-key num" data-num="4">4</button>
+            <button type="button" class="calc-key num" data-num="5">5</button>
+            <button type="button" class="calc-key num" data-num="6">6</button>
+            <button type="button" class="calc-key op" data-op="-">−</button>
+
+            <button type="button" class="calc-key num" data-num="1">1</button>
+            <button type="button" class="calc-key num" data-num="2">2</button>
+            <button type="button" class="calc-key num" data-num="3">3</button>
+            <button type="button" class="calc-key op" data-op="+">+</button>
+
+            <button type="button" class="calc-key fn" data-act="sign">±</button>
+            <button type="button" class="calc-key num" data-num="0">0</button>
+            <button type="button" class="calc-key num" data-num=".">.</button>
+            <button type="button" class="calc-key eq" data-act="eq">=</button>
+          </div>
+        </div>
+
+        <div class="calc-history hidden" id="calc-history">
+          <div class="calc-history-head">
+            <span>履歴（クリックで入力）</span>
+            <button type="button" class="btn-ghost" id="calc-hist-clear" style="font-size:11px;padding:2px 4px;">消去</button>
+          </div>
+          <div class="calc-history-list" id="calc-hist-list"></div>
+        </div>
+      </div>
+
+      <!-- Unit Converter -->
+      <div id="pane-unit" class="unit-wrap hidden">
+        <div class="unit-cats" id="unit-cats"></div>
+
+        <div class="unit-card">
+          <div class="unit-row">
+            <input type="number" step="any" id="unit-val-a" class="unit-input num" value="1" aria-label="変換前の値">
+            <select id="unit-sel-a" class="unit-select" aria-label="変換前の単位"></select>
+          </div>
+
+          <div class="unit-swap-row">
+            <span class="unit-formula num" id="unit-formula"></span>
+            <div class="genko-group">
+              <button type="button" class="btn" id="unit-swap" title="単位を入れ替え">⇅ 入れ替え</button>
+              <button type="button" class="btn" id="unit-copy">コピー</button>
+            </div>
+          </div>
+
+          <div class="unit-row">
+            <input type="number" step="any" id="unit-val-b" class="unit-input num" aria-label="変換後の値">
+            <select id="unit-sel-b" class="unit-select" aria-label="変換後の単位"></select>
+          </div>
+        </div>
+
+        <div class="unit-all" id="unit-all"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ========== Safe Storage (works even in sandboxed iframe previews) ========== */
+  const memStore = new Map();
+  let hasLocalStorage = false;
+  try {
+    const k = '__study_tools_test__';
+    window.localStorage.setItem(k, '1');
+    window.localStorage.removeItem(k);
+    hasLocalStorage = true;
+  } catch (_) {
+    hasLocalStorage = false;
+  }
+
+  const store = {
+    get(key, fallback) {
+      try {
+        const raw = hasLocalStorage ? window.localStorage.getItem(key) : memStore.get(key);
+        return raw == null ? fallback : JSON.parse(raw);
+      } catch (_) {
+        return fallback;
+      }
+    },
+    set(key, val) {
+      const raw = JSON.stringify(val);
+      memStore.set(key, raw);
+      if (hasLocalStorage) {
+        try { window.localStorage.setItem(key, raw); } catch (_) {}
+      }
+    }
+  };
+
+  /* ========== Utilities ========== */
+  const $ = (id) => document.getElementById(id);
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        showToast('コピーしました');
+        return;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('コピーしました');
+    } catch (_) {
+      showToast('コピーできませんでした');
+    }
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  /* Two-click inline confirmation (works even in sandboxed iframes without allow-modals) */
+  function bindConfirmClick(btn, confirmLabel, onConfirm, guard) {
+    const defaultLabel = btn.textContent;
+    let timer = null;
+    const reset = () => {
+      clearTimeout(timer);
+      delete btn.dataset.confirming;
+      btn.textContent = defaultLabel;
+      btn.classList.remove('confirming');
+    };
+    btn.addEventListener('click', () => {
+      if (guard && !guard()) return;
+      if (btn.dataset.confirming === '1') {
+        reset();
+        onConfirm();
+      } else {
+        btn.dataset.confirming = '1';
+        btn.textContent = confirmLabel;
+        btn.classList.add('confirming');
+        clearTimeout(timer);
+        timer = setTimeout(reset, 3000);
+      }
+    });
+  }
+
+  /* ========== Theme (White / Black) ========== */
+  function applyTheme(theme) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('[data-theme-set]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.themeSet === t);
+    });
+    store.set('st_theme', t);
+  }
+
+  applyTheme(store.get('st_theme', 'light'));
+
+  document.querySelectorAll('[data-theme-set]').forEach(btn => {
+    btn.addEventListener('click', () => applyTheme(btn.dataset.themeSet));
+  });
+
+  /* ========== Navigation (always opens on Home chooser) ========== */
+  let activeView = 'home';
+
+  function openView(name) {
+    activeView = name;
+    document.querySelectorAll('.view').forEach(v => {
+      v.classList.toggle('active', v.id === 'view-' + name);
+    });
+    const navTabs = $('nav-tabs');
+    navTabs.classList.toggle('hidden', name === 'home');
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === name);
+    });
+    if (name === 'genko') {
+      renderGenkoPreview();
+    } else if (name === 'timetable') {
+      updateTimetableClock();
+    } else if (name === 'home') {
+      updateHomeMeta();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  $('brand-home').addEventListener('click', () => openView('home'));
+  document.querySelectorAll('[data-open]').forEach(btn => {
+    btn.addEventListener('click', () => openView(btn.dataset.open));
+  });
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.addEventListener('click', () => openView(btn.dataset.view));
+  });
+
+  /* ========== TOOL 1: 原稿用紙・文字数カウンター ========== */
+  const defaultDraft = () => ({
+    id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    title: '下書き 1',
+    text: '',
+    goal: 400,
+    size: 400,
+    updatedAt: Date.now()
+  });
+
+  let genkoState = store.get('st_genko', null);
+  if (!genkoState || !Array.isArray(genkoState.drafts) || genkoState.drafts.length === 0) {
+    const d = defaultDraft();
+    genkoState = { drafts: [d], currentId: d.id, mode: window.innerWidth <= 860 ? 'edit' : 'split' };
+  }
+
+  function currentDraft() {
+    return genkoState.drafts.find(d => d.id === genkoState.currentId) || genkoState.drafts[0];
+  }
+
+  let genkoSaveTimer = null;
+  function saveGenko(immediate = false) {
+    const doSave = () => {
+      const d = currentDraft();
+      d.updatedAt = Date.now();
+      store.set('st_genko', genkoState);
+      const now = new Date();
+      $('genko-saved').textContent = (hasLocalStorage ? '保存済 ' : '一時保存 ') + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    };
+    clearTimeout(genkoSaveTimer);
+    if (immediate) doSave();
+    else {
+      $('genko-saved').textContent = '保存中...';
+      genkoSaveTimer = setTimeout(doSave, 250);
+    }
+  }
+
+  const PUNCT_TOP_RIGHT = new Set(['、', '。', '，', '．']);
+  const HANG_CHARS = new Set(['、', '。', '，', '．', ',', '.', '」', '』', '）', '】', '〉', '》']);
+  const ROTATE_CHARS = new Set([
+    '「', '」', '『', '』', '（', '）', '(', ')', '【', '】', '［', '］', '[', ']',
+    '〈', '〉', '《', '》', 'ー', '―', '─', '−', '-', '〜', '～', '…', '‥', '：', ':', '；', ';', '＝', '='
+  ]);
+
+  function layoutGenkoColumns(text, rowsPerCol = 20) {
+    const normalized = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const paragraphs = normalized.split('\n');
+    const columns = [];
+
+    for (const para of paragraphs) {
+      const chars = [...para];
+      if (chars.length === 0) {
+        columns.push([]);
+        continue;
+      }
+      let col = [];
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        if (col.length === rowsPerCol) {
+          const last = col[col.length - 1];
+          if (HANG_CHARS.has(ch) && last.hang.length < 2) {
+            last.hang += ch;
+            continue;
+          }
+          columns.push(col);
+          col = [];
+        }
+        col.push({ ch, hang: '' });
+      }
+      columns.push(col);
+    }
+    return columns;
+  }
+
+  function updateGenkoStats(columns) {
+    const d = currentDraft();
+    const raw = d.text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const chars = [...raw.replace(/\n/g, '')].length;
+    const noSpace = [...raw.replace(/[\n \u3000\t]/g, '')].length;
+    const paras = raw.trim() === '' ? 0 : raw.split('\n').filter(l => l.trim().length > 0).length;
+
+    const colsPerPage = d.size === 200 ? 10 : 20;
+    const usedCols = raw.length === 0 ? 0 : columns.length;
+    const sheetRatio = usedCols / colsPerPage;
+
+    $('stat-chars').textContent = chars.toLocaleString();
+    $('stat-nospace').textContent = noSpace.toLocaleString();
+    $('stat-paras').textContent = paras.toLocaleString();
+    $('stat-sheets').textContent = sheetRatio.toFixed(1) + '枚';
+    $('stat-cols').textContent = '(' + usedCols + '行)';
+
+    const goal = Number(d.goal) || 0;
+    const goalWrap = $('stat-goal-wrap');
+    const track = $('genko-progress-track');
+    const fill = $('genko-progress-fill');
+    if (goal > 0) {
+      goalWrap.classList.remove('hidden');
+      track.classList.add('active');
+      const diff = goal - chars;
+      $('stat-goal-remain').textContent = diff > 0 ? 'あと ' + diff.toLocaleString() + '字' : (diff === 0 ? '達成' : '+' + Math.abs(diff).toLocaleString() + '字');
+      fill.style.width = Math.min(100, (chars / goal) * 100) + '%';
+    } else {
+      goalWrap.classList.add('hidden');
+      track.classList.remove('active');
+    }
+  }
+
+  function buildHalfDom(columns, startIdx, count, rowsPerCol) {
+    const half = document.createElement('div');
+    half.className = 'genko-half';
+    for (let c = 0; c < count; c++) {
+      const colData = columns[startIdx + c] || [];
+      const colEl = document.createElement('div');
+      colEl.className = 'genko-col';
+      for (let r = 0; r < rowsPerCol; r++) {
+        const cell = document.createElement('div');
+        cell.className = 'genko-cell';
+        const entry = colData[r];
+        if (entry && entry.ch !== ' ' && entry.ch !== '\u3000') {
+          const span = document.createElement('span');
+          if (PUNCT_TOP_RIGHT.has(entry.ch)) {
+            span.className = 'vchar punct';
+          } else if (ROTATE_CHARS.has(entry.ch)) {
+            span.className = 'vchar rot';
+          } else {
+            span.className = 'vchar';
+          }
+          span.textContent = entry.ch;
+          cell.appendChild(span);
+        }
+        if (entry && entry.hang) {
+          const h = document.createElement('span');
+          h.className = 'vhang';
+          h.textContent = entry.hang;
+          cell.appendChild(h);
+        }
+        colEl.appendChild(cell);
+      }
+      half.appendChild(colEl);
+    }
+    return half;
+  }
+
+  function renderGenkoPreview(force = false) {
+    const d = currentDraft();
+    const rowsPerCol = 20;
+    const colsPerPage = d.size === 200 ? 10 : 20;
+    const columns = layoutGenkoColumns(d.text, rowsPerCol);
+    updateGenkoStats(columns);
+
+    if (!force && genkoState.mode === 'edit') return;
+
+    const preview = $('genko-preview');
+    preview.innerHTML = '';
+    const pageCount = Math.max(1, Math.ceil(columns.length / colsPerPage));
+    const frag = document.createDocumentFragment();
+
+    for (let p = 0; p < pageCount; p++) {
+      const wrap = document.createElement('div');
+      wrap.className = 'sheet-wrap';
+
+      const meta = document.createElement('div');
+      meta.className = 'sheet-meta num';
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = d.title || '無題';
+      const pageSpan = document.createElement('span');
+      pageSpan.textContent = `${p + 1} / ${pageCount} 枚目`;
+      meta.append(titleSpan, pageSpan);
+
+      const sheet = document.createElement('div');
+      sheet.className = 'genko-sheet';
+      const base = p * colsPerPage;
+
+      if (colsPerPage === 20) {
+        sheet.appendChild(buildHalfDom(columns, base, 10, rowsPerCol));
+        const spine = document.createElement('div');
+        spine.className = 'genko-spine';
+        spine.innerHTML = '<span class="genko-gyobi"></span><span class="genko-gyobi"></span>';
+        sheet.appendChild(spine);
+        sheet.appendChild(buildHalfDom(columns, base + 10, 10, rowsPerCol));
+      } else {
+        sheet.appendChild(buildHalfDom(columns, base, 10, rowsPerCol));
+      }
+
+      wrap.append(meta, sheet);
+      frag.appendChild(wrap);
+    }
+    preview.appendChild(frag);
+  }
+
+  function syncDraftUI() {
+    const sel = $('draft-select');
+    sel.innerHTML = '';
+    genkoState.drafts.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d.id;
+      opt.textContent = d.title || '無題';
+      if (d.id === genkoState.currentId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    const d = currentDraft();
+    $('genko-title').value = d.title;
+    $('genko-textarea').value = d.text;
+    $('genko-size').value = String(d.size === 200 ? 200 : 400);
+    $('genko-goal').value = d.goal ? String(d.goal) : '';
+    $('draft-delete').classList.toggle('hidden', genkoState.drafts.length <= 1);
+    setGenkoMode(genkoState.mode, false);
+    renderGenkoPreview();
+  }
+
+  function setGenkoMode(mode, shouldSave = true) {
+    genkoState.mode = mode;
+    $('genko-workspace').setAttribute('data-mode', mode);
+    document.querySelectorAll('[data-gmode]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.gmode === mode);
+    });
+    if (mode !== 'edit') renderGenkoPreview();
+    if (shouldSave) saveGenko(true);
+  }
+
+  let previewRaf = null;
+  $('genko-textarea').addEventListener('input', (e) => {
+    currentDraft().text = e.target.value;
+    saveGenko();
+    cancelAnimationFrame(previewRaf);
+    previewRaf = requestAnimationFrame(renderGenkoPreview);
+  });
+
+  $('genko-title').addEventListener('input', (e) => {
+    const d = currentDraft();
+    d.title = e.target.value;
+    const opt = [...$('draft-select').options].find(o => o.value === d.id);
+    if (opt) opt.textContent = d.title || '無題';
+    saveGenko();
+    if (genkoState.mode !== 'edit') renderGenkoPreview();
+  });
+
+  $('genko-size').addEventListener('change', (e) => {
+    currentDraft().size = Number(e.target.value) === 200 ? 200 : 400;
+    saveGenko(true);
+    renderGenkoPreview();
+  });
+
+  $('genko-goal').addEventListener('input', (e) => {
+    const v = Math.max(0, parseInt(e.target.value, 10) || 0);
+    currentDraft().goal = v;
+    saveGenko();
+    updateGenkoStats(layoutGenkoColumns(currentDraft().text));
+  });
+
+  document.querySelectorAll('[data-gmode]').forEach(btn => {
+    btn.addEventListener('click', () => setGenkoMode(btn.dataset.gmode));
+  });
+
+  $('draft-select').addEventListener('change', (e) => {
+    genkoState.currentId = e.target.value;
+    saveGenko(true);
+    syncDraftUI();
+  });
+
+  $('draft-new').addEventListener('click', () => {
+    const d = defaultDraft();
+    d.title = `下書き ${genkoState.drafts.length + 1}`;
+    genkoState.drafts.push(d);
+    genkoState.currentId = d.id;
+    saveGenko(true);
+    syncDraftUI();
+    $('genko-textarea').focus();
+    showToast('新しい下書きを作成しました');
+  });
+
+  bindConfirmClick(
+    $('draft-delete'),
+    'もう一度押して削除',
+    () => {
+      const d = currentDraft();
+      genkoState.drafts = genkoState.drafts.filter(x => x.id !== d.id);
+      genkoState.currentId = genkoState.drafts[0].id;
+      saveGenko(true);
+      syncDraftUI();
+      showToast('下書きを削除しました');
+    },
+    () => genkoState.drafts.length > 1
+  );
+
+  $('genko-indent').addEventListener('click', () => {
+    const ta = $('genko-textarea');
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    ta.value = ta.value.slice(0, start) + '\u3000' + ta.value.slice(end);
+    ta.selectionStart = ta.selectionEnd = start + 1;
+    ta.focus();
+    currentDraft().text = ta.value;
+    saveGenko();
+    renderGenkoPreview();
+  });
+
+  $('genko-copy').addEventListener('click', () => {
+    const txt = currentDraft().text;
+    if (!txt) { showToast('本文が空です'); return; }
+    copyText(txt);
+  });
+
+  $('genko-export').addEventListener('click', () => {
+    const d = currentDraft();
+    const blob = new Blob([d.text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = ((d.title || 'genkou').replace(/[\\/:*?"<>|]/g, '_')) + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('テキストを保存しました');
+  });
+
+  $('genko-print').addEventListener('click', () => {
+    if (genkoState.mode === 'edit') renderGenkoPreview(true);
+    window.print();
+  });
+
+  bindConfirmClick(
+    $('genko-clear'),
+    '本当に消去？',
+    () => {
+      const d = currentDraft();
+      d.text = '';
+      $('genko-textarea').value = '';
+      saveGenko(true);
+      renderGenkoPreview();
+      showToast('消去しました');
+    },
+    () => {
+      if (!currentDraft().text) { showToast('本文が空です'); return false; }
+      return true;
+    }
+  );
+
+  syncDraftUI();
+
+  /* ========== TOOL 2: 時間割＆チャイムタイマー ========== */
+  const DAYS_META = [
+    { key: 1, label: '月' },
+    { key: 2, label: '火' },
+    { key: 3, label: '水' },
+    { key: 4, label: '木' },
+    { key: 5, label: '金' },
+    { key: 6, label: '土' }
+  ];
+  const JP_WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+  const PRESETS = {
+    45: [
+      { start: '08:45', end: '09:30' },
+      { start: '09:35', end: '10:20' },
+      { start: '10:40', end: '11:25' },
+      { start: '11:30', end: '12:15' },
+      { start: '13:30', end: '14:15' },
+      { start: '14:20', end: '15:05' }
+    ],
+    50: [
+      { start: '08:50', end: '09:40' },
+      { start: '09:50', end: '10:40' },
+      { start: '10:50', end: '11:40' },
+      { start: '11:50', end: '12:40' },
+      { start: '13:25', end: '14:15' },
+      { start: '14:25', end: '15:15' }
+    ],
+    90: [
+      { start: '09:00', end: '10:30' },
+      { start: '10:40', end: '12:10' },
+      { start: '13:00', end: '14:30' },
+      { start: '14:40', end: '16:10' },
+      { start: '16:20', end: '17:50' }
+    ]
+  };
+
+  let ttState = store.get('st_timetable', null);
+  if (!ttState || !Array.isArray(ttState.periods) || ttState.periods.length === 0) {
+    ttState = {
+      periods: PRESETS[50].map(p => ({ ...p })),
+      subjects: {
+        '1-0': '国語', '1-1': '数学', '1-2': '英語', '1-3': '理科', '1-4': '社会', '1-5': '体育',
+        '2-0': '数学', '2-1': '英語', '2-2': '理科', '2-3': '国語', '2-4': '音楽', '2-5': '総合',
+        '3-0': '英語', '3-1': '国語', '3-2': '社会', '3-3': '数学', '3-4': '体育', '3-5': '美術',
+        '4-0': '理科', '4-1': '社会', '4-2': '数学', '4-3': '英語', '4-4': '国語', '4-5': '技家',
+        '5-0': '社会', '5-1': '理科', '5-2': '国語', '5-3': '体育', '5-4': '英語', '5-5': '学活'
+      },
+      showSat: false,
+      sound: false
+    };
+  }
+
+  function saveTT() {
+    store.set('st_timetable', ttState);
+  }
+
+  function timeToSec(hhmm) {
+    if (!hhmm || !hhmm.includes(':')) return 0;
+    const [h, m] = hhmm.split(':').map(Number);
+    return ((h || 0) * 60 + (m || 0)) * 60;
+  }
+
+  function formatCountdown(totalSec) {
+    const s = Math.max(0, Math.ceil(totalSec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    if (h > 0) return `${pad2(h)}:${pad2(m)}:${pad2(sec)}`;
+    return `${pad2(m)}:${pad2(sec)}`;
+  }
+
+  /* Gentle Web Audio school chime (Westminster 4-note phrase) */
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playChime() {
+    if (!ttState.sound) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const notes = [349.23, 440.0, 392.0, 261.63]; // F4 - A4 - G4 - C4
+    const now = audioCtx.currentTime;
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t = now + i * 0.55;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.18, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.95);
+    });
+  }
+
+  function updateSoundBtn() {
+    const btn = $('tt-sound-btn');
+    btn.textContent = ttState.sound ? 'チャイム音: ON' : 'チャイム音: OFF';
+    btn.setAttribute('aria-pressed', String(ttState.sound));
+    btn.classList.toggle('btn-primary', ttState.sound);
+  }
+
+  $('tt-sound-btn').addEventListener('click', () => {
+    ttState.sound = !ttState.sound;
+    saveTT();
+    updateSoundBtn();
+    if (ttState.sound) {
+      ensureAudio();
+      playChime();
+      showToast('チャイム音をONにしました');
+    }
+  });
+  updateSoundBtn();
+
+  function getActiveDays() {
+    return ttState.showSat ? DAYS_META : DAYS_META.slice(0, 5);
+  }
+
+  function renderTimetable() {
+    const table = $('tt-table');
+    const days = getActiveDays();
+    const today = new Date().getDay();
+
+    let html = '<thead><tr><th class="col-time">時限</th>';
+    days.forEach(d => {
+      html += `<th class="${d.key === today ? 'today' : ''}">${d.label}</th>`;
+    });
+    html += '</tr></thead><tbody>';
+
+    ttState.periods.forEach((p, idx) => {
+      // Insert subtle lunch break indicator if gap from previous >= 25 min
+      if (idx > 0) {
+        const prevEnd = timeToSec(ttState.periods[idx - 1].end);
+        const curStart = timeToSec(p.start);
+        const gapMin = Math.round((curStart - prevEnd) / 60);
+        if (gapMin >= 25) {
+          html += `<tr class="tt-break-row" data-break-after="${idx - 1}"><td colspan="${days.length + 1}" class="num">昼休み（${ttState.periods[idx - 1].end} – ${p.start}）</td></tr>`;
+        }
+      }
+
+      html += `<tr data-period="${idx}">`;
+      html += `<td class="tt-time-cell"><span class="tt-period-label num">${idx + 1}限</span><span class="tt-period-range num">${p.start}–${p.end}</span></td>`;
+      days.forEach(d => {
+        const key = `${d.key}-${idx}`;
+        html += `<td class="tt-subject-cell ${d.key === today ? 'today' : ''}" data-day="${d.key}" data-idx="${idx}">
+          <input type="text" maxlength="20" placeholder="—" data-subkey="${key}" aria-label="${d.label}曜 ${idx + 1}限">
+        </td>`;
+      });
+      html += '</tr>';
+    });
+
+    html += '</tbody>';
+    table.innerHTML = html;
+
+    table.querySelectorAll('input[data-subkey]').forEach(inp => {
+      inp.value = ttState.subjects[inp.dataset.subkey] || '';
+      inp.addEventListener('input', (e) => {
+        const k = e.target.dataset.subkey;
+        const v = e.target.value.trim();
+        if (v) ttState.subjects[k] = v;
+        else delete ttState.subjects[k];
+        saveTT();
+        updateTimetableClock();
+      });
+    });
+
+    updateTimetableClock();
+  }
+
+  function renderScheduleEditor() {
+    const container = $('tt-schedule-rows');
+    container.innerHTML = '';
+    ttState.periods.forEach((p, idx) => {
+      const row = document.createElement('div');
+      row.className = 'schedule-row';
+      row.innerHTML = `
+        <span class="schedule-row-label num">${idx + 1}限</span>
+        <input type="time" value="${p.start}" data-pidx="${idx}" data-pfield="start" aria-label="${idx + 1}限 開始">
+        <span class="schedule-sep">〜</span>
+        <input type="time" value="${p.end}" data-pidx="${idx}" data-pfield="end" aria-label="${idx + 1}限 終了">
+      `;
+      if (ttState.periods.length > 1) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn btn-ghost';
+        del.textContent = '削除';
+        del.addEventListener('click', () => {
+          ttState.periods.splice(idx, 1);
+          const nextSubjects = {};
+          Object.entries(ttState.subjects).forEach(([k, v]) => {
+            const [dStr, iStr] = k.split('-');
+            const iNum = Number(iStr);
+            if (iNum < idx) nextSubjects[k] = v;
+            else if (iNum > idx) nextSubjects[`${dStr}-${iNum - 1}`] = v;
+          });
+          ttState.subjects = nextSubjects;
+          saveTT();
+          renderScheduleEditor();
+          renderTimetable();
+        });
+        row.appendChild(del);
+      }
+      container.appendChild(row);
+    });
+
+    container.querySelectorAll('input[type="time"]').forEach(inp => {
+      inp.addEventListener('change', (e) => {
+        const i = Number(e.target.dataset.pidx);
+        const f = e.target.dataset.pfield;
+        if (e.target.value) {
+          ttState.periods[i][f] = e.target.value;
+          saveTT();
+          renderTimetable();
+        }
+      });
+    });
+
+    $('tt-show-sat').checked = !!ttState.showSat;
+  }
+
+  function computeChimeStatus(now) {
+    const day = now.getDay(); // 0=Sun..6=Sat
+    const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const validDays = ttState.showSat ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
+    const periods = ttState.periods
+      .map((p, idx) => ({
+        idx,
+        start: p.start,
+        end: p.end,
+        startSec: timeToSec(p.start),
+        endSec: timeToSec(p.end)
+      }))
+      .sort((a, b) => a.startSec - b.startSec);
+
+    const subjOf = (d, i) => ttState.subjects[`${d}-${i}`] || '';
+
+    if (periods.length === 0) {
+      return { badge: '未設定', muted: true, subject: '', remain: null, nextLabel: '時限を追加してください', nextSub: '', progress: 0, curPeriod: -1, curBreak: -1, eventKey: '' };
+    }
+
+    const isSchoolDay = validDays.includes(day);
+
+    if (isSchoolDay) {
+      // Before 1st period
+      if (nowSec < periods[0].startSec) {
+        const first = periods[0];
+        const sub = subjOf(day, first.idx);
+        return {
+          badge: '始業前',
+          muted: true,
+          subject: '',
+          remain: first.startSec - nowSec,
+          nextLabel: `次のチャイム: ${first.start}（${first.idx + 1}限 開始）`,
+          nextSub: sub ? `${first.idx + 1}限: ${sub}` : '',
+          progress: 0,
+          curPeriod: -1,
+          curBreak: -1,
+          eventKey: `${day}-s-${first.idx}`
+        };
+      }
+
+      for (let i = 0; i < periods.length; i++) {
+        const p = periods[i];
+        // Inside period
+        if (nowSec >= p.startSec && nowSec < p.endSec) {
+          const total = Math.max(1, p.endSec - p.startSec);
+          const sub = subjOf(day, p.idx);
+          const nxt = i + 1 < periods.length ? periods[i + 1] : null;
+          const nextSub = nxt ? subjOf(day, nxt.idx) : '';
+          return {
+            badge: `${p.idx + 1}限`,
+            muted: false,
+            subject: sub || '授業中',
+            remain: p.endSec - nowSec,
+            nextLabel: `次のチャイム: ${p.end}（${p.idx + 1}限 終了）`,
+            nextSub: nxt ? `次は ${nxt.idx + 1}限${nextSub ? ' ' + nextSub : ''}（${nxt.start}〜）` : 'この時間で本日の授業終了',
+            progress: ((nowSec - p.startSec) / total) * 100,
+            curPeriod: p.idx,
+            curBreak: -1,
+            eventKey: `${day}-e-${p.idx}`
+          };
+        }
+        // Break between i and i+1
+        if (i + 1 < periods.length && nowSec >= p.endSec && nowSec < periods[i + 1].startSec) {
+          const nxt = periods[i + 1];
+          const gap = Math.max(1, nxt.startSec - p.endSec);
+          const isLunch = gap >= 25 * 60;
+          const nextSub = subjOf(day, nxt.idx);
+          return {
+            badge: isLunch ? '昼休み' : '休み時間',
+            muted: true,
+            subject: nextSub ? `次は ${nxt.idx + 1}限 ${nextSub}` : `次は ${nxt.idx + 1}限`,
+            remain: nxt.startSec - nowSec,
+            nextLabel: `次のチャイム: ${nxt.start}（${nxt.idx + 1}限 開始）`,
+            nextSub: `${Math.round(gap / 60)}分間の休憩`,
+            progress: ((nowSec - p.endSec) / gap) * 100,
+            curPeriod: -1,
+            curBreak: isLunch ? p.idx : -1,
+            eventKey: `${day}-s-${nxt.idx}`
+          };
+        }
+      }
+    }
+
+    // After school or holiday -> find next school day
+    let offset = 1;
+    while (!validDays.includes((day + offset) % 7) && offset <= 7) offset++;
+    const nextDay = (day + offset) % 7;
+    const first = periods[0];
+    const secUntilNext = (offset * 86400 - nowSec) + first.startSec;
+    const nextSub = subjOf(nextDay, first.idx);
+
+    return {
+      badge: isSchoolDay ? '放課後' : '休日',
+      muted: true,
+      subject: isSchoolDay ? '本日の授業は終了' : '本日の授業はありません',
+      remain: null,
+      homeShort: isSchoolDay ? '放課後' : '休日',
+      nextLabel: `次回: ${JP_WEEKDAYS[nextDay]}曜 ${first.start}（${first.idx + 1}限 開始）`,
+      nextSub: nextSub ? `${first.idx + 1}限: ${nextSub}（あと約${Math.floor(secUntilNext / 3600)}時間）` : `あと約${Math.floor(secUntilNext / 3600)}時間`,
+      progress: 0,
+      curPeriod: -1,
+      curBreak: -1,
+      eventKey: 'off'
+    };
+  }
+
+  let lastEventKey = null;
+  let lastRenderedDay = new Date().getDay();
+
+  function updateTimetableClock() {
+    const now = new Date();
+    if (now.getDay() !== lastRenderedDay) {
+      lastRenderedDay = now.getDay();
+      renderTimetable();
+      return;
+    }
+
+    const st = computeChimeStatus(now);
+
+    // Trigger chime once when a period starts or ends
+    if (lastEventKey !== null && lastEventKey !== st.eventKey && st.eventKey !== 'off') {
+      playChime();
+    } else if (lastEventKey !== null && lastEventKey.includes('-e-') && st.eventKey === 'off') {
+      playChime();
+    }
+    lastEventKey = st.eventKey;
+
+    $('tt-now').textContent = `${now.getMonth() + 1}月${now.getDate()}日(${JP_WEEKDAYS[now.getDay()]}) ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+    const badge = $('tt-status-badge');
+    badge.textContent = st.badge;
+    badge.classList.toggle('muted', !!st.muted);
+    $('tt-current-subject').textContent = st.subject;
+    $('tt-countdown').textContent = st.remain != null ? formatCountdown(st.remain) : '--:--';
+    $('tt-next-label').textContent = st.nextLabel;
+    $('tt-next-sub').textContent = st.nextSub;
+    $('tt-progress-fill').style.width = `${Math.max(0, Math.min(100, st.progress))}%`;
+
+    const today = now.getDay();
+    document.querySelectorAll('.tt-subject-cell').forEach(cell => {
+      const isCur = Number(cell.dataset.day) === today && Number(cell.dataset.idx) === st.curPeriod;
+      cell.classList.toggle('current', isCur);
+    });
+    document.querySelectorAll('.tt-break-row').forEach(row => {
+      const isCur = Number(row.dataset.breakAfter) === st.curBreak;
+      row.classList.toggle('current', isCur);
+    });
+
+    if (activeView === 'home') {
+      $('home-tt-meta').textContent = st.remain != null ? `${st.badge} · 残り ${formatCountdown(st.remain)}` : st.badge;
+    }
+  }
+
+  $('tt-toggle-editor').addEventListener('click', () => {
+    const ed = $('tt-editor');
+    const opening = ed.classList.contains('hidden');
+    ed.classList.toggle('hidden');
+    if (opening) renderScheduleEditor();
+  });
+
+  $('tt-close-editor').addEventListener('click', () => {
+    $('tt-editor').classList.add('hidden');
+  });
+
+  $('tt-add-period').addEventListener('click', () => {
+    if (ttState.periods.length >= 10) {
+      showToast('最大10時限までです');
+      return;
+    }
+    const last = ttState.periods[ttState.periods.length - 1];
+    const startMin = last ? Math.min(22 * 60, Math.floor(timeToSec(last.end) / 60) + 10) : 9 * 60;
+    const endMin = Math.min(23 * 60 + 50, startMin + 50);
+    ttState.periods.push({
+      start: `${pad2(Math.floor(startMin / 60))}:${pad2(startMin % 60)}`,
+      end: `${pad2(Math.floor(endMin / 60))}:${pad2(endMin % 60)}`
+    });
+    saveTT();
+    renderScheduleEditor();
+    renderTimetable();
+  });
+
+  $('tt-show-sat').addEventListener('change', (e) => {
+    ttState.showSat = e.target.checked;
+    saveTT();
+    renderTimetable();
+  });
+
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      ttState.periods = p.map(x => ({ ...x }));
+      saveTT();
+      renderScheduleEditor();
+      renderTimetable();
+      showToast(`${btn.dataset.preset}分授業の時刻を適用しました`);
+    });
+  });
+
+  bindConfirmClick(
+    $('tt-clear-subjects'),
+    'もう一度押して全消去',
+    () => {
+      ttState.subjects = {};
+      saveTT();
+      renderTimetable();
+      showToast('教科名を消去しました');
+    },
+    () => Object.keys(ttState.subjects).length > 0
+  );
+
+  renderTimetable();
+  setInterval(updateTimetableClock, 500);
+
+  /* ========== TOOL 3: シンプル電卓 & 単位変換 ========== */
+  let calcSubMode = 'calc';
+  document.querySelectorAll('[data-cmode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      calcSubMode = btn.dataset.cmode;
+      document.querySelectorAll('[data-cmode]').forEach(b => b.classList.toggle('active', b === btn));
+      $('pane-calc').classList.toggle('hidden', calcSubMode !== 'calc');
+      $('pane-unit').classList.toggle('hidden', calcSubMode !== 'unit');
+    });
+  });
+
+  /* --- Calculator --- */
+  const OP_SYMBOL = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+  const calc = {
+    cur: '0',
+    prev: null,
+    op: null,
+    waitingNext: false,
+    lastOp: null,
+    lastOperand: null,
+    expr: '',
+    error: false,
+    history: store.get('st_calc_hist', [])
+  };
+
+  function cleanNum(n) {
+    if (!Number.isFinite(n)) return null;
+    const rounded = Number(n.toPrecision(12));
+    return Object.is(rounded, -0) ? 0 : rounded;
+  }
+
+  function formatDisplayNum(str) {
+    if (str === 'エラー') return str;
+    if (str.includes('e') || str.includes('E')) return str;
+    const neg = str.startsWith('-');
+    const body = neg ? str.slice(1) : str;
+    const parts = body.split('.');
+    const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const out = parts.length > 1 ? `${intPart}.${parts[1]}` : intPart;
+    return neg ? '-' + out : out;
+  }
+
+  function renderCalc() {
+    $('calc-val').textContent = calc.error ? 'エラー' : formatDisplayNum(calc.cur);
+    $('calc-expr').textContent = calc.expr;
+    document.querySelectorAll('.calc-key.op').forEach(btn => {
+      btn.classList.toggle('selected', calc.waitingNext && calc.op === btn.dataset.op);
+    });
+
+    const histBox = $('calc-history');
+    const list = $('calc-hist-list');
+    if (calc.history.length === 0) {
+      histBox.classList.add('hidden');
+    } else {
+      histBox.classList.remove('hidden');
+      list.innerHTML = '';
+      calc.history.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'calc-hist-item num';
+        const sExpr = document.createElement('span');
+        sExpr.textContent = item.expr;
+        const sRes = document.createElement('span');
+        sRes.className = 'calc-hist-res';
+        sRes.textContent = formatDisplayNum(item.res);
+        btn.append(sExpr, sRes);
+        btn.addEventListener('click', () => {
+          calc.cur = item.res;
+          calc.error = false;
+          calc.waitingNext = false;
+          renderCalc();
+        });
+        list.appendChild(btn);
+      });
+    }
+  }
+
+  function calcCompute(a, b, op) {
+    if (op === '+') return cleanNum(a + b);
+    if (op === '-') return cleanNum(a - b);
+    if (op === '*') return cleanNum(a * b);
+    if (op === '/') return b === 0 ? null : cleanNum(a / b);
+    return b;
+  }
+
+  function calcInputDigit(d) {
+    if (calc.error) calcClear();
+    if (calc.waitingNext) {
+      calc.cur = d === '.' ? '0.' : d;
+      calc.waitingNext = false;
+    } else if (d === '.') {
+      if (!calc.cur.includes('.')) calc.cur += '.';
+    } else if (calc.cur === '0') {
+      calc.cur = d;
+    } else if (calc.cur === '-0') {
+      calc.cur = '-' + d;
+    } else if (calc.cur.replace(/[-.]/g, '').length < 14) {
+      calc.cur += d;
+    }
+    renderCalc();
+  }
+
+  function calcSetOp(op) {
+    if (calc.error) return;
+    const val = parseFloat(calc.cur);
+    if (calc.op && !calc.waitingNext && calc.prev !== null) {
+      const res = calcCompute(calc.prev, val, calc.op);
+      if (res === null) {
+        calc.error = true;
+        calc.op = null;
+        calc.prev = null;
+        renderCalc();
+        return;
+      }
+      calc.cur = String(res);
+      calc.prev = res;
+    } else {
+      calc.prev = val;
+    }
+    calc.op = op;
+    calc.waitingNext = true;
+    calc.expr = `${formatDisplayNum(String(calc.prev))} ${OP_SYMBOL[op]}`;
+    renderCalc();
+  }
+
+  function calcEquals() {
+    if (calc.error) return;
+    let a, b, op;
+    if (calc.op !== null && calc.prev !== null) {
+      a = calc.prev;
+      b = parseFloat(calc.cur);
+      op = calc.op;
+      calc.lastOp = op;
+      calc.lastOperand = b;
+      calc.op = null;
+      calc.prev = null;
+    } else if (calc.lastOp !== null) {
+      a = parseFloat(calc.cur);
+      b = calc.lastOperand;
+      op = calc.lastOp;
+    } else {
+      return;
+    }
+
+    const res = calcCompute(a, b, op);
+    const exprStr = `${formatDisplayNum(String(a))} ${OP_SYMBOL[op]} ${formatDisplayNum(String(b))} =`;
+    if (res === null) {
+      calc.error = true;
+      calc.expr = exprStr;
+      renderCalc();
+      return;
+    }
+    calc.cur = String(res);
+    calc.expr = exprStr;
+    calc.waitingNext = true;
+
+    calc.history.unshift({ expr: exprStr.replace(/ =$/, ''), res: String(res) });
+    if (calc.history.length > 6) calc.history.pop();
+    store.set('st_calc_hist', calc.history);
+    renderCalc();
+  }
+
+  function calcClear() {
+    calc.cur = '0';
+    calc.prev = null;
+    calc.op = null;
+    calc.waitingNext = false;
+    calc.lastOp = null;
+    calc.lastOperand = null;
+    calc.expr = '';
+    calc.error = false;
+    renderCalc();
+  }
+
+  function calcBack() {
+    if (calc.error) { calcClear(); return; }
+    if (calc.waitingNext) return;
+    if (calc.cur.length <= 1 || (calc.cur.length === 2 && calc.cur.startsWith('-'))) {
+      calc.cur = '0';
+    } else {
+      calc.cur = calc.cur.slice(0, -1);
+    }
+    renderCalc();
+  }
+
+  function calcSign() {
+    if (calc.error || calc.cur === '0') return;
+    calc.cur = calc.cur.startsWith('-') ? calc.cur.slice(1) : '-' + calc.cur;
+    renderCalc();
+  }
+
+  function calcPercent() {
+    if (calc.error) return;
+    const v = parseFloat(calc.cur);
+    let res;
+    if (calc.prev !== null && (calc.op === '+' || calc.op === '-')) {
+      res = cleanNum(calc.prev * (v / 100));
+    } else {
+      res = cleanNum(v / 100);
+    }
+    if (res !== null) {
+      calc.cur = String(res);
+      calc.waitingNext = false;
+    }
+    renderCalc();
+  }
+
+  $('calc-keys').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.num !== undefined) calcInputDigit(btn.dataset.num);
+    else if (btn.dataset.op) calcSetOp(btn.dataset.op);
+    else if (btn.dataset.act === 'clear') calcClear();
+    else if (btn.dataset.act === 'back') calcBack();
+    else if (btn.dataset.act === 'sign') calcSign();
+    else if (btn.dataset.act === 'percent') calcPercent();
+    else if (btn.dataset.act === 'eq') calcEquals();
+  });
+
+  $('calc-display').addEventListener('click', () => {
+    if (!calc.error) copyText(calc.cur);
+  });
+
+  $('calc-hist-clear').addEventListener('click', () => {
+    calc.history = [];
+    store.set('st_calc_hist', []);
+    renderCalc();
+  });
+
+  renderCalc();
+
+  /* --- Unit Converter --- */
+  const UNIT_CATEGORIES = [
+    {
+      id: 'length', name: '長さ', defA: 'cm', defB: 'm',
+      units: [
+        { id: 'mm', label: 'mm（ミリメートル）', short: 'mm', factor: 0.001 },
+        { id: 'cm', label: 'cm（センチメートル）', short: 'cm', factor: 0.01 },
+        { id: 'm', label: 'm（メートル）', short: 'm', factor: 1 },
+        { id: 'km', label: 'km（キロメートル）', short: 'km', factor: 1000 },
+        { id: 'in', label: 'inch（インチ）', short: 'in', factor: 0.0254 },
+        { id: 'ft', label: 'ft（フィート）', short: 'ft', factor: 0.3048 },
+        { id: 'yd', label: 'yd（ヤード）', short: 'yd', factor: 0.9144 },
+        { id: 'mi', label: 'mile（マイル）', short: 'mi', factor: 1609.344 }
+      ]
+    },
+    {
+      id: 'mass', name: '重さ', defA: 'g', defB: 'kg',
+      units: [
+        { id: 'mg', label: 'mg（ミリグラム）', short: 'mg', factor: 0.001 },
+        { id: 'g', label: 'g（グラム）', short: 'g', factor: 1 },
+        { id: 'kg', label: 'kg（キログラム）', short: 'kg', factor: 1000 },
+        { id: 't', label: 't（トン）', short: 't', factor: 1e6 },
+        { id: 'oz', label: 'oz（オンス）', short: 'oz', factor: 28.349523125 },
+        { id: 'lb', label: 'lb（ポンド）', short: 'lb', factor: 453.59237 }
+      ]
+    },
+    {
+      id: 'area', name: '面積', defA: 'm2', defB: 'jo',
+      units: [
+        { id: 'cm2', label: 'cm²（平方センチ）', short: 'cm²', factor: 0.0001 },
+        { id: 'm2', label: 'm²（平方メートル）', short: 'm²', factor: 1 },
+        { id: 'a', label: 'a（アール）', short: 'a', factor: 100 },
+        { id: 'ha', label: 'ha（ヘクタール）', short: 'ha', factor: 10000 },
+        { id: 'km2', label: 'km²（平方キロ）', short: 'km²', factor: 1e6 },
+        { id: 'tsubo', label: '坪', short: '坪', factor: 400 / 121 },
+        { id: 'jo', label: '畳（中京間基準 1.65m²）', short: '畳', factor: 200 / 121 }
+      ]
+    },
+    {
+      id: 'volume', name: '体積', defA: 'L', defB: 'mL',
+      units: [
+        { id: 'mL', label: 'mL / cm³', short: 'mL', factor: 0.001 },
+        { id: 'dL', label: 'dL（デシリットル）', short: 'dL', factor: 0.1 },
+        { id: 'L', label: 'L（リットル）', short: 'L', factor: 1 },
+        { id: 'm3', label: 'm³（立方メートル）', short: 'm³', factor: 1000 },
+        { id: 'tsp', label: '小さじ (5mL)', short: '小さじ', factor: 0.005 },
+        { id: 'tbsp', label: '大さじ (15mL)', short: '大さじ', factor: 0.015 },
+        { id: 'cup', label: 'カップ (200mL)', short: 'カップ', factor: 0.2 }
+      ]
+    },
+    {
+      id: 'temp', name: '温度', defA: 'c', defB: 'f', isTemp: true,
+      units: [
+        { id: 'c', label: '°C（摂氏）', short: '°C' },
+        { id: 'f', label: '°F（華氏）', short: '°F' },
+        { id: 'k', label: 'K（ケルビン）', short: 'K' }
+      ]
+    },
+    {
+      id: 'time', name: '時間', defA: 'min', defB: 'h',
+      units: [
+        { id: 's', label: '秒', short: '秒', factor: 1 },
+        { id: 'min', label: '分', short: '分', factor: 60 },
+        { id: 'h', label: '時間', short: '時間', factor: 3600 },
+        { id: 'd', label: '日', short: '日', factor: 86400 },
+        { id: 'w', label: '週', short: '週', factor: 604800 }
+      ]
+    },
+    {
+      id: 'speed', name: '速さ', defA: 'kmh', defB: 'ms',
+      units: [
+        { id: 'ms', label: 'm/s（秒速）', short: 'm/s', factor: 1 },
+        { id: 'mmin', label: 'm/分（分速）', short: 'm/分', factor: 1 / 60 },
+        { id: 'kmh', label: 'km/h（時速）', short: 'km/h', factor: 1 / 3.6 },
+        { id: 'kt', label: 'kt（ノット）', short: 'kt', factor: 1852 / 3600 }
+      ]
+    },
+    {
+      id: 'data', name: 'データ', defA: 'GB', defB: 'MB',
+      units: [
+        { id: 'B', label: 'B（バイト）', short: 'B', factor: 1 },
+        { id: 'KB', label: 'KB (1024 B)', short: 'KB', factor: 1024 },
+        { id: 'MB', label: 'MB (1024 KB)', short: 'MB', factor: 1024 ** 2 },
+        { id: 'GB', label: 'GB (1024 MB)', short: 'GB', factor: 1024 ** 3 },
+        { id: 'TB', label: 'TB (1024 GB)', short: 'TB', factor: 1024 ** 4 }
+      ]
+    }
+  ];
+
+  let activeCat = UNIT_CATEGORIES[0];
+
+  function convertTemp(val, from, to) {
+    let c = val;
+    if (from === 'f') c = (val - 32) * (5 / 9);
+    else if (from === 'k') c = val - 273.15;
+    if (to === 'c') return c;
+    if (to === 'f') return c * (9 / 5) + 32;
+    return c + 273.15;
+  }
+
+  function convertUnit(val, fromId, toId, cat) {
+    if (cat.isTemp) return convertTemp(val, fromId, toId);
+    const uFrom = cat.units.find(u => u.id === fromId);
+    const uTo = cat.units.find(u => u.id === toId);
+    return (val * uFrom.factor) / uTo.factor;
+  }
+
+  function formatUnitNum(n, forInput = false) {
+    if (!Number.isFinite(n)) return '';
+    const cleaned = Number(n.toPrecision(10));
+    if (cleaned === 0) return '0';
+    const abs = Math.abs(cleaned);
+    if (abs >= 1e12 || abs < 1e-6) {
+      return forInput ? String(cleaned) : cleaned.toExponential(4).replace(/\.?0+e/, 'e');
+    }
+    const str = String(cleaned);
+    if (forInput) return str;
+    const [ip, fp] = str.split('.');
+    const fmtInt = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return fp ? `${fmtInt}.${fp}` : fmtInt;
+  }
+
+  function renderUnitAll(valA, fromId) {
+    const box = $('unit-all');
+    box.innerHTML = '';
+    if (!Number.isFinite(valA)) return;
+    activeCat.units.forEach(u => {
+      const converted = convertUnit(valA, fromId, u.id, activeCat);
+      const disp = formatUnitNum(converted, false);
+      const raw = formatUnitNum(converted, true);
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'unit-all-row';
+      row.innerHTML = `<span class="unit-all-name">${u.label}</span><span class="unit-all-val num">${disp} ${u.short}</span>`;
+      row.addEventListener('click', () => copyText(raw));
+      box.appendChild(row);
+    });
+  }
+
+  function updateUnit(dir = 'a2b') {
+    const idA = $('unit-sel-a').value;
+    const idB = $('unit-sel-b').value;
+    const uA = activeCat.units.find(u => u.id === idA);
+    const uB = activeCat.units.find(u => u.id === idB);
+
+    const one = convertUnit(1, idA, idB, activeCat);
+    $('unit-formula').textContent = `1 ${uA.short} = ${formatUnitNum(one, false)} ${uB.short}`;
+
+    if (dir === 'a2b') {
+      const rawA = $('unit-val-a').value;
+      if (rawA === '' || rawA === '-') {
+        $('unit-val-b').value = '';
+        $('unit-all').innerHTML = '';
+        return;
+      }
+      const n = parseFloat(rawA);
+      if (!Number.isFinite(n)) return;
+      $('unit-val-b').value = formatUnitNum(convertUnit(n, idA, idB, activeCat), true);
+      renderUnitAll(n, idA);
+    } else {
+      const rawB = $('unit-val-b').value;
+      if (rawB === '' || rawB === '-') {
+        $('unit-val-a').value = '';
+        $('unit-all').innerHTML = '';
+        return;
+      }
+      const n = parseFloat(rawB);
+      if (!Number.isFinite(n)) return;
+      const aVal = convertUnit(n, idB, idA, activeCat);
+      $('unit-val-a').value = formatUnitNum(aVal, true);
+      renderUnitAll(aVal, idA);
+    }
+  }
+
+  function selectUnitCategory(cat) {
+    activeCat = cat;
+    document.querySelectorAll('.unit-cat').forEach(b => {
+      b.classList.toggle('active', b.dataset.cat === cat.id);
+    });
+    const selA = $('unit-sel-a');
+    const selB = $('unit-sel-b');
+    selA.innerHTML = '';
+    selB.innerHTML = '';
+    cat.units.forEach(u => {
+      const oA = new Option(u.label, u.id);
+      const oB = new Option(u.label, u.id);
+      selA.add(oA);
+      selB.add(oB);
+    });
+    selA.value = cat.defA;
+    selB.value = cat.defB;
+    if ($('unit-val-a').value === '') $('unit-val-a').value = '1';
+    updateUnit('a2b');
+  }
+
+  const catWrap = $('unit-cats');
+  UNIT_CATEGORIES.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'unit-cat';
+    btn.dataset.cat = cat.id;
+    btn.textContent = cat.name;
+    btn.addEventListener('click', () => selectUnitCategory(cat));
+    catWrap.appendChild(btn);
+  });
+
+  $('unit-val-a').addEventListener('input', () => updateUnit('a2b'));
+  $('unit-val-b').addEventListener('input', () => updateUnit('b2a'));
+  $('unit-sel-a').addEventListener('change', () => updateUnit('a2b'));
+  $('unit-sel-b').addEventListener('change', () => updateUnit('a2b'));
+
+  $('unit-swap').addEventListener('click', () => {
+    const a = $('unit-sel-a').value;
+    $('unit-sel-a').value = $('unit-sel-b').value;
+    $('unit-sel-b').value = a;
+    updateUnit('a2b');
+  });
+
+  $('unit-copy').addEventListener('click', () => {
+    const v = $('unit-val-b').value;
+    if (!v) return;
+    copyText(v);
+  });
+
+  selectUnitCategory(UNIT_CATEGORIES[0]);
+
+  /* ========== Home card live summaries ========== */
+  function updateHomeMeta() {
+    const d = currentDraft();
+    const chars = [...d.text.replace(/\r?\n/g, '')].length;
+    $('home-genko-meta').textContent = `${chars.toLocaleString()}文字`;
+    const st = computeChimeStatus(new Date());
+    $('home-tt-meta').textContent = st.remain != null ? `${st.badge} · 残り ${formatCountdown(st.remain)}` : st.badge;
+  }
+  updateHomeMeta();
+
+  /* ========== Keyboard Shortcuts ========== */
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+    if (activeView === 'home' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === '1') openView('genko');
+      else if (e.key === '2') openView('timetable');
+      else if (e.key === '3') openView('calc');
+      return;
+    }
+
+    if (activeView === 'calc' && calcSubMode === 'calc' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (/^[0-9.]$/.test(e.key)) { e.preventDefault(); calcInputDigit(e.key); }
+      else if (['+', '-', '*', '/'].includes(e.key)) { e.preventDefault(); calcSetOp(e.key); }
+      else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcEquals(); }
+      else if (e.key === 'Backspace') { e.preventDefault(); calcBack(); }
+      else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') { e.preventDefault(); calcClear(); }
+      else if (e.key === '%') { e.preventDefault(); calcPercent(); }
+    }
+  });
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6618c85bd62d8cf',t:'MTc5NjYyNTczMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6618c85bd62d8cf',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
