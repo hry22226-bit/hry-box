@@ -389,7 +389,7 @@
 
   .tool-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
   }
 
@@ -1439,6 +1439,104 @@
     color: var(--fg);
   }
 
+  /* ========== Tool 4: 頑張ったことログ ========== */
+  .log-wrap {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .log-title { font-size: 22px; font-weight: 700; letter-spacing: 0.02em; }
+  .log-sub { font-size: 13px; color: var(--fg-muted); margin-top: 4px; }
+
+  .log-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .log-stat {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: var(--bg-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .log-stat-num { font-size: 22px; font-weight: 700; }
+  .log-stat-label { font-size: 11px; color: var(--fg-muted); }
+
+  .log-form { display: flex; gap: 8px; }
+  .log-input { flex: 1; min-width: 0; height: 40px; font-size: 15px; }
+  .log-hint { font-size: 12px; color: var(--fg-faint); margin-top: -8px; min-height: 16px; }
+
+  .log-list { display: flex; flex-direction: column; gap: 16px; }
+  .log-day { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .log-day-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+  }
+  .log-day-date { font-weight: 600; font-size: 14px; }
+  .log-day-sum { font-size: 12px; color: var(--fg-muted); }
+
+  .log-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-time { font-size: 12px; color: var(--fg-faint); width: 40px; flex-shrink: 0; }
+  .log-tag {
+    font-family: inherit;
+    font-size: 11px;
+    color: var(--fg);
+    background: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 2px 9px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .log-tag:hover { background: var(--bg-hover); }
+  .log-text { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+  .log-del {
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--fg-faint);
+    background: none;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .log-del:hover { color: var(--fg); background: var(--bg-hover); }
+  .log-del.confirming { color: var(--accent-fg); background: var(--accent); }
+
+  .log-empty {
+    text-align: center;
+    color: var(--fg-faint);
+    font-size: 14px;
+    padding: 40px 0;
+    border: 1px dashed var(--border-strong);
+    border-radius: 8px;
+  }
+
+  @media (max-width: 560px) {
+    .log-stat-num { font-size: 18px; }
+    .log-form { flex-direction: column; }
+    .log-item { flex-wrap: wrap; }
+    .log-text { flex-basis: 100%; order: 3; }
+  }
+
   /* ========== Responsive ========== */
   @media (max-width: 860px) {
     .tool-grid {
@@ -1580,6 +1678,7 @@
         <button type="button" class="nav-tab" data-view="genko">原稿用紙</button>
         <button type="button" class="nav-tab" data-view="timetable">時間割</button>
         <button type="button" class="nav-tab" data-view="calc">電卓・単位</button>
+        <button type="button" class="nav-tab" data-view="log">頑張りログ</button>
       </nav>
 
       <div class="theme-switch" role="group" aria-label="テーマ切替">
@@ -1669,6 +1768,23 @@
             <p>シンプルな計算と、長さ・重さ・面積・体積・温度などの単位変換。</p>
             <div class="tool-card-foot">
               <span>8種類の単位に対応</span>
+              <span class="tool-card-arrow">→</span>
+            </div>
+          </button>
+
+          <button type="button" class="tool-card" data-open="log">
+            <div class="tool-card-top">
+              <div class="tool-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"></path>
+                </svg>
+              </div>
+              <span class="tool-key num">4</span>
+            </div>
+            <h2>頑張ったことログ</h2>
+            <p>今日頑張ったことを一言ずつ記録。同じ日の記録は自動でまとまります。</p>
+            <div class="tool-card-foot">
+              <span id="home-log-meta" class="num">連続 0日</span>
               <span class="tool-card-arrow">→</span>
             </div>
           </button>
@@ -1903,6 +2019,27 @@
       </div>
     </section>
 
+
+    <!-- ==================== TOOL 4: 頑張ったことログ ==================== -->
+    <section id="view-log" class="view" aria-label="頑張ったことログ">
+      <div class="log-wrap">
+        <div class="log-head">
+          <h1 class="log-title">頑張ったことログ</h1>
+          <p class="log-sub">今日の頑張りを一言。同じ日の記録は自動でまとまります。</p>
+        </div>
+        <div class="log-stats">
+          <div class="log-stat"><span class="log-stat-num num" id="log-streak">0</span><span class="log-stat-label">連続記録（日）</span></div>
+          <div class="log-stat"><span class="log-stat-num num" id="log-week">0</span><span class="log-stat-label">今週の記録</span></div>
+          <div class="log-stat"><span class="log-stat-num num" id="log-total">0</span><span class="log-stat-label">すべての記録</span></div>
+        </div>
+        <form class="log-form" id="log-form" autocomplete="off">
+          <input type="text" class="field-input log-input" id="log-input" maxlength="120" placeholder="例：数学の宿題を全部終わらせた" aria-label="頑張ったこと">
+          <button type="submit" class="btn btn-primary">記録する</button>
+        </form>
+        <p class="log-hint" id="log-hint"></p>
+        <div id="log-list" class="log-list"></div>
+      </div>
+    </section>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2038,6 +2175,8 @@
       renderGenkoPreview();
     } else if (name === 'timetable') {
       updateTimetableClock();
+    } else if (name === 'log') {
+      renderLog();
     } else if (name === 'home') {
       updateHomeMeta();
     }
@@ -3295,6 +3434,167 @@
 
   selectUnitCategory(UNIT_CATEGORIES[0]);
 
+  /* ========== TOOL 4: 頑張ったことログ ========== */
+  const LOG_TAGS = [
+    { id: 'study', label: '勉強', words: ['勉強', '宿題', 'テスト', '復習', '予習', '問題', 'ノート', '単語', '漢字', '読書', 'レポート', '作文'] },
+    { id: 'exercise', label: '運動', words: ['運動', 'ランニング', '走', '筋トレ', 'ストレッチ', '散歩', 'ジム', 'ウォーキング', '水泳', '部活', '練習'] },
+    { id: 'chore', label: '家事', words: ['掃除', '洗濯', '皿洗い', '料理', '片付', '買い物', '家事', 'ゴミ'] },
+    { id: 'create', label: '創作', words: ['描', '絵', '音楽', 'ピアノ', 'ギター', '動画', '曲', '工作', 'プログラム', 'コード'] },
+    { id: 'life', label: '生活', words: ['早起き', '早寝', '睡眠', '挨拶', '整理', '節約', '手伝', '親切'] },
+    { id: 'other', label: 'その他', words: [] }
+  ];
+  const logTagById = (id) => LOG_TAGS.find(t => t.id === id) || LOG_TAGS[LOG_TAGS.length - 1];
+  function autoTagFor(text) {
+    const hit = LOG_TAGS.find(t => t.words.some(w => text.includes(w)));
+    return (hit || LOG_TAGS[LOG_TAGS.length - 1]).id;
+  }
+
+  const logState = (() => {
+    const s = store.get('st_log', null);
+    const entries = s && Array.isArray(s.entries)
+      ? s.entries.filter(e => e && typeof e.text === 'string' && typeof e.day === 'string')
+      : [];
+    return { entries };
+  })();
+  function saveLog() { store.set('st_log', { entries: logState.entries }); }
+
+  const dayKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const dayFromKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+
+  function logStreak(today) {
+    const days = new Set(logState.entries.map(e => e.day));
+    const cur = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (!days.has(dayKey(cur))) cur.setDate(cur.getDate() - 1);
+    let n = 0;
+    while (days.has(dayKey(cur))) { n++; cur.setDate(cur.getDate() - 1); }
+    return n;
+  }
+
+  function logWeekCount(today) {
+    const offset = (today.getDay() + 6) % 7;
+    const mon = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+    const start = dayKey(mon);
+    const end = dayKey(today);
+    return logState.entries.filter(e => e.day >= start && e.day <= end).length;
+  }
+
+  const logInput = $('log-input');
+  function updateLogHint() {
+    const t = logInput.value.trim();
+    $('log-hint').textContent = t ? `自動タグ：${logTagById(autoTagFor(t)).label}` : '';
+  }
+
+  function buildLogItem(it) {
+    const row = document.createElement('div');
+    row.className = 'log-item';
+
+    const time = document.createElement('span');
+    time.className = 'log-time num';
+    time.textContent = it.time || '';
+
+    const tag = document.createElement('button');
+    tag.type = 'button';
+    tag.className = 'log-tag';
+    tag.textContent = logTagById(it.tag).label;
+    tag.title = 'クリックでタグを変更';
+    tag.addEventListener('click', () => {
+      const idx = LOG_TAGS.findIndex(t => t.id === it.tag);
+      it.tag = LOG_TAGS[(idx + 1) % LOG_TAGS.length].id;
+      saveLog();
+      renderLog();
+    });
+
+    const text = document.createElement('span');
+    text.className = 'log-text';
+    text.textContent = it.text;
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'log-del';
+    del.textContent = '削除';
+    bindConfirmClick(del, '削除する？', () => {
+      logState.entries = logState.entries.filter(x => x.id !== it.id);
+      saveLog();
+      renderLog();
+      updateHomeMeta();
+      showToast('削除しました');
+    });
+
+    row.append(time, tag, text, del);
+    return row;
+  }
+
+  function renderLog() {
+    const today = new Date();
+    const todayK = dayKey(today);
+    $('log-streak').textContent = String(logStreak(today));
+    $('log-week').textContent = String(logWeekCount(today));
+    $('log-total').textContent = String(logState.entries.length);
+
+    const list = $('log-list');
+    list.innerHTML = '';
+    if (logState.entries.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'log-empty';
+      empty.textContent = 'まだ記録がありません。今日頑張ったことを一つ書いてみましょう。';
+      list.appendChild(empty);
+      return;
+    }
+
+    const groups = new Map();
+    logState.entries.forEach(e => {
+      if (!groups.has(e.day)) groups.set(e.day, []);
+      groups.get(e.day).push(e);
+    });
+
+    const frag = document.createDocumentFragment();
+    groups.forEach((items, day) => {
+      const d = dayFromKey(day);
+      const counts = {};
+      items.forEach(it => { counts[it.tag] = (counts[it.tag] || 0) + 1; });
+      const sum = LOG_TAGS.filter(t => counts[t.id]).map(t => `${t.label} ${counts[t.id]}`).join(' ・ ');
+
+      const box = document.createElement('section');
+      box.className = 'log-day';
+
+      const head = document.createElement('div');
+      head.className = 'log-day-head';
+      const dt = document.createElement('span');
+      dt.className = 'log-day-date num';
+      dt.textContent = `${d.getMonth() + 1}/${d.getDate()}（${JP_WEEKDAYS[d.getDay()]}）${day === todayK ? '　今日' : ''}`;
+      const ds = document.createElement('span');
+      ds.className = 'log-day-sum';
+      ds.textContent = `${items.length}件　${sum}`;
+      head.append(dt, ds);
+      box.appendChild(head);
+
+      items.forEach(it => box.appendChild(buildLogItem(it)));
+      frag.appendChild(box);
+    });
+    list.appendChild(frag);
+  }
+
+  $('log-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = logInput.value.trim();
+    if (!text) return;
+    const now = new Date();
+    logState.entries.unshift({
+      id: 'g_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      day: dayKey(now),
+      time: `${pad2(now.getHours())}:${pad2(now.getMinutes())}`,
+      text,
+      tag: autoTagFor(text)
+    });
+    saveLog();
+    logInput.value = '';
+    updateLogHint();
+    renderLog();
+    updateHomeMeta();
+    showToast('記録しました');
+  });
+  logInput.addEventListener('input', updateLogHint);
+
   /* ========== Home card live summaries ========== */
   function updateHomeMeta() {
     const d = currentDraft();
@@ -3302,6 +3602,9 @@
     $('home-genko-meta').textContent = `${chars.toLocaleString()}文字`;
     const st = computeChimeStatus(new Date());
     $('home-tt-meta').textContent = st.remain != null ? `${st.badge} · 残り ${formatCountdown(st.remain)}` : st.badge;
+    const now = new Date();
+    const todayCount = logState.entries.filter(e => e.day === dayKey(now)).length;
+    $('home-log-meta').textContent = `連続 ${logStreak(now)}日 · 今日 ${todayCount}件`;
   }
   updateHomeMeta();
 
@@ -3314,6 +3617,7 @@
       if (e.key === '1') openView('genko');
       else if (e.key === '2') openView('timetable');
       else if (e.key === '3') openView('calc');
+      else if (e.key === '4') openView('log');
       return;
     }
 
@@ -3329,5 +3633,5 @@
 })();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6618c85bd62d8cf',t:'MTc5NjYyNTczMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6618c85bd62d8cf',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a70baf748b3a481b',t:'MTc5ODQwOTc0MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70baf748b3a481b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
