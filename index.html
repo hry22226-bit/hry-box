@@ -1530,6 +1530,16 @@
     border-radius: 8px;
   }
 
+  .log-main { display: flex; flex-direction: column; gap: 18px; }
+  #log-main.hidden, #log-auth.hidden { display: none; }
+  .log-auth { max-width: 380px; width: 100%; margin: 24px auto 0; display: flex; flex-direction: column; gap: 12px; }
+  .log-auth-form { display: flex; flex-direction: column; gap: 10px; }
+  .log-auth-form .field-input { height: 40px; font-size: 15px; }
+  .log-auth-error { font-size: 12px; color: var(--fg); min-height: 16px; }
+  .log-auth-note { font-size: 11px; color: var(--fg-faint); text-align: center; }
+  .log-account { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .log-account-user { font-size: 13px; color: var(--fg-muted); }
+
   @media (max-width: 560px) {
     .log-stat-num { font-size: 18px; }
     .log-form { flex-direction: column; }
@@ -2027,6 +2037,25 @@
           <h1 class="log-title">頑張ったことログ</h1>
           <p class="log-sub">今日の頑張りを一言。同じ日の記録は自動でまとまります。</p>
         </div>
+        <div id="log-auth" class="log-auth hidden">
+          <div class="seg" role="group" aria-label="ログイン方法">
+            <button type="button" class="seg-btn active" data-auth="login">ログイン</button>
+            <button type="button" class="seg-btn" data-auth="register">新規アカウント</button>
+          </div>
+          <form id="log-auth-form" class="log-auth-form" autocomplete="on">
+            <input type="text" class="field-input" id="auth-user" maxlength="20" placeholder="ユーザー名（英数字・_ 3〜20文字）" autocomplete="username" aria-label="ユーザー名">
+            <input type="password" class="field-input" id="auth-pass" maxlength="100" placeholder="パスワード（8文字以上）" autocomplete="current-password" aria-label="パスワード">
+            <p id="auth-error" class="log-auth-error" role="alert"></p>
+            <button type="submit" class="btn btn-primary" id="auth-submit">ログイン</button>
+          </form>
+          <p class="log-auth-note">アカウントはサーバーに保存され、別の端末でも同じ記録を見られます。</p>
+        </div>
+        <div id="log-main" class="log-main">
+        <div class="log-account">
+          <span class="log-account-user num" id="log-user"></span>
+          <span class="log-account-user num" id="log-sync"></span>
+          <button type="button" class="btn btn-ghost" id="log-logout">ログアウト</button>
+        </div>
         <div class="log-stats">
           <div class="log-stat"><span class="log-stat-num num" id="log-streak">0</span><span class="log-stat-label">連続記録（日）</span></div>
           <div class="log-stat"><span class="log-stat-num num" id="log-week">0</span><span class="log-stat-label">今週の記録</span></div>
@@ -2038,6 +2067,7 @@
         </form>
         <p class="log-hint" id="log-hint"></p>
         <div id="log-list" class="log-list"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -3449,14 +3479,267 @@
     return (hit || LOG_TAGS[LOG_TAGS.length - 1]).id;
   }
 
-  const logState = (() => {
-    const s = store.get('st_log', null);
+  const logState = { entries: [], dirty: false, deletedIds: [] };
+  let currentUser = null;
+  let logVersion = 0;
+  let syncBusy = false;
+  let syncQueued = false;
+  const logKey = () => 'st_log_' + currentUser;
+
+  /* ---- Account sync with server (hry-box-server) ---- */
+  const SYNC_BASE = 'https://hry-box-server.onrender.com';
+  const MIN_PASSWORD = 8;
+  const OFFLINE_MSG = '通信できませんでした。無料サーバーは起動に時間がかかることがあります。少し待ってからお試しください';
+  let authToken = null;
+  let authMode = 'login';
+  let authBusy = false;
+  let syncTimer = null;
+
+  function saveLocal() {
+    if (currentUser) {
+      store.set(logKey(), { entries: logState.entries, dirty: logState.dirty, deletedIds: logState.deletedIds });
+    }
+  }
+  function loadLocal(user) {
+    const s = store.get('st_log_' + user, null);
     const entries = s && Array.isArray(s.entries)
-      ? s.entries.filter(e => e && typeof e.text === 'string' && typeof e.day === 'string')
+      ? s.entries.filter(e => e && typeof e.id === 'string' && typeof e.text === 'string' && typeof e.day === 'string')
       : [];
-    return { entries };
+    const deletedIds = s && Array.isArray(s.deletedIds) ? s.deletedIds.filter(x => typeof x === 'string') : [];
+    return { entries, dirty: !!(s && s.dirty), deletedIds };
+  }
+  function setSyncStatus(text) {
+    const el = $('log-sync');
+    if (el) el.textContent = text;
+  }
+  const nowHHMM = () => { const d = new Date(); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+
+  async function api(path, opts = {}) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (authToken) headers.Authorization = 'Bearer ' + authToken;
+    let res;
+    try {
+      res = await fetch(SYNC_BASE + path, {
+        method: opts.method || 'GET',
+        headers,
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      });
+    } catch (_) {
+      const err = new Error(OFFLINE_MSG);
+      err.status = 0;
+      throw err;
+    }
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) {
+      const err = new Error(data.error || '通信に失敗しました');
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  // Called on every local change (add / delete / tag change).
+  function saveLog() {
+    logVersion += 1;
+    logState.dirty = true;
+    saveLocal();
+    scheduleSync();
+  }
+
+  function scheduleSync() {
+    if (!currentUser || !authToken) return;
+    setSyncStatus('保存中…');
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushLogs, 800);
+  }
+
+  // Union by id. Server copy wins for the same id; deleted ids are dropped.
+  function mergeEntries(primary, secondary) {
+    const skip = new Set(logState.deletedIds);
+    const map = new Map();
+    [...primary, ...secondary].forEach((e) => {
+      if (!e.id || skip.has(e.id) || map.has(e.id)) return;
+      map.set(e.id, e);
+    });
+    return [...map.values()].sort((a, b) => (b.day + (b.time || '')).localeCompare(a.day + (a.time || '')));
+  }
+
+  async function pushLogs() {
+    if (!currentUser || !authToken) return;
+    if (syncBusy) { syncQueued = true; return; }
+    syncBusy = true;
+    const user = currentUser;
+    const version = logVersion;
+    try {
+      // 1) Send deletions first (they are remembered on the server, so they stick).
+      for (const id of [...logState.deletedIds]) {
+        await api('/api/logs/' + encodeURIComponent(id), { method: 'DELETE' });
+        logState.deletedIds = logState.deletedIds.filter(x => x !== id);
+        saveLocal();
+      }
+      // 2) Send additions. The server merges them and replies with the combined list.
+      const data = await api('/api/logs', { method: 'PUT', body: { entries: logState.entries } });
+      if (currentUser !== user) return;
+      const serverList = Array.isArray(data.entries) ? data.entries : [];
+      if (version === logVersion) {
+        logState.entries = mergeEntries(serverList, []);
+        logState.dirty = false;
+      } else {
+        // Changed while sending: keep those changes and send them next time.
+        logState.entries = mergeEntries(serverList, logState.entries);
+        logState.dirty = true;
+      }
+      saveLocal();
+      renderLog();
+      updateHomeMeta();
+      setSyncStatus(logState.dirty ? '保存待ち' : `同期済 ${nowHHMM()}`);
+    } catch (e) {
+      if (e.status === 401) { expireSession('ログインの期限が切れました。もう一度ログインしてください'); return; }
+      setSyncStatus('オフライン：この端末に保存中');
+    } finally {
+      syncBusy = false;
+      if (syncQueued) { syncQueued = false; scheduleSync(); }
+    }
+  }
+
+  // Server copy is the source of truth; unsent local changes are merged in.
+  async function loadFromServer() {
+    const local = loadLocal(currentUser);
+    logState.deletedIds = local.deletedIds;
+    const data = await api('/api/logs');
+    const serverEntries = Array.isArray(data.entries) ? data.entries : [];
+    logState.entries = mergeEntries(serverEntries, local.dirty ? local.entries : []);
+    logState.dirty = local.dirty;
+    saveLocal();
+    if (logState.dirty) scheduleSync();
+    else setSyncStatus(`同期済 ${nowHHMM()}`);
+  }
+
+  function endSession() {
+    clearTimeout(syncTimer);
+    syncQueued = false;
+    currentUser = null;
+    authToken = null;
+    logState.entries = [];
+    logState.dirty = false;
+    logState.deletedIds = [];
+    store.set('st_log_token', null);
+    store.set('st_log_user', null);
+    renderLog();
+    updateHomeMeta();
+  }
+
+  function expireSession(msg) {
+    saveLocal();
+    endSession();
+    showToast(msg);
+  }
+
+  let authModeBtns = document.querySelectorAll('[data-auth]');
+  function setAuthMode(mode) {
+    authMode = mode;
+    authModeBtns.forEach(b => b.classList.toggle('active', b.dataset.auth === mode));
+    $('auth-submit').textContent = mode === 'login' ? 'ログイン' : 'アカウントを作成';
+    $('auth-pass').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+    $('auth-error').textContent = '';
+  }
+  authModeBtns.forEach(b => b.addEventListener('click', () => setAuthMode(b.dataset.auth)));
+
+  $('log-auth-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (authBusy) return;
+    const user = $('auth-user').value.trim().toLowerCase();
+    const pass = $('auth-pass').value;
+    const err = $('auth-error');
+    err.textContent = '';
+    if (!/^[a-z0-9_]{3,20}$/.test(user)) { err.textContent = 'ユーザー名は英数字・_ の3〜20文字で入力してください'; return; }
+    if (!pass) { err.textContent = 'パスワードを入力してください'; return; }
+    if (authMode === 'register' && pass.length < MIN_PASSWORD) {
+      err.textContent = `パスワードは${MIN_PASSWORD}文字以上で入力してください`;
+      return;
+    }
+
+    authBusy = true;
+    $('auth-submit').disabled = true;
+    err.textContent = '通信中…';
+    let data;
+    try {
+      data = await api(authMode === 'register' ? '/api/register' : '/api/login', {
+        method: 'POST',
+        body: { username: user, password: pass }
+      });
+    } catch (e2) {
+      err.textContent = e2.message;
+      authBusy = false;
+      $('auth-submit').disabled = false;
+      return;
+    }
+
+    currentUser = data.username;
+    authToken = data.token;
+    store.set('st_log_token', authToken);
+    store.set('st_log_user', currentUser);
+    // Records made on this device before accounts existed go to the first account registered here.
+    const legacy = authMode === 'register' ? store.get('st_log', null) : null;
+    if (legacy && Array.isArray(legacy.entries) && legacy.entries.length) {
+      store.set(logKey(), { entries: legacy.entries, dirty: true, deletedIds: [] });
+      store.set('st_log', { entries: [] });
+    }
+    $('auth-pass').value = '';
+    authBusy = false;
+    $('auth-submit').disabled = false;
+
+    try {
+      await loadFromServer();
+    } catch (e3) {
+      if (e3.status === 401) { expireSession('ログインできませんでした。もう一度お試しください'); return; }
+      const l = loadLocal(currentUser);
+      logState.entries = l.entries;
+      logState.dirty = l.dirty;
+      logState.deletedIds = l.deletedIds;
+      setSyncStatus('オフライン：この端末に保存中');
+    }
+    renderLog();
+    updateHomeMeta();
+    showToast(authMode === 'register' ? 'アカウントを作成しました' : 'ログインしました');
+  });
+
+  $('log-logout').addEventListener('click', async () => {
+    if (logState.dirty) await pushLogs();
+    if (!currentUser) return;
+    if (authToken) {
+      try { await api('/api/logout', { method: 'POST' }); } catch (_) {}
+    }
+    // Keep unsynced changes for later; otherwise clear this device's copy.
+    if (!logState.dirty) store.set(logKey(), null);
+    else saveLocal();
+    endSession();
+    showToast('ログアウトしました');
+  });
+
+  window.addEventListener('online', () => {
+    if (!currentUser) return;
+    if (logState.dirty) pushLogs();
+    else loadFromServer().catch(() => {});
+  });
+
+  // Restore the session on this browser.
+  (() => {
+    const savedUser = store.get('st_log_user', null);
+    const savedToken = store.get('st_log_token', null);
+    if (typeof savedUser !== 'string' || typeof savedToken !== 'string') return;
+    currentUser = savedUser;
+    authToken = savedToken;
+    const l = loadLocal(currentUser);
+    logState.entries = l.entries;
+    logState.dirty = l.dirty;
+    logState.deletedIds = l.deletedIds;
+    loadFromServer().catch((e) => {
+      if (e.status === 401) expireSession('ログインの期限が切れました。もう一度ログインしてください');
+      else setSyncStatus('オフライン：この端末に保存中');
+    });
   })();
-  function saveLog() { store.set('st_log', { entries: logState.entries }); }
 
   const dayKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   const dayFromKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -3514,6 +3797,7 @@
     del.textContent = '削除';
     bindConfirmClick(del, '削除する？', () => {
       logState.entries = logState.entries.filter(x => x.id !== it.id);
+      if (it.id && !logState.deletedIds.includes(it.id)) logState.deletedIds.push(it.id);
       saveLog();
       renderLog();
       updateHomeMeta();
@@ -3525,6 +3809,12 @@
   }
 
   function renderLog() {
+    const loggedIn = !!currentUser;
+    $('log-auth').classList.toggle('hidden', loggedIn);
+    $('log-main').classList.toggle('hidden', !loggedIn);
+    if (!loggedIn) return;
+    $('log-user').textContent = `ログイン中：${currentUser}`;
+
     const today = new Date();
     const todayK = dayKey(today);
     $('log-streak').textContent = String(logStreak(today));
@@ -3577,7 +3867,7 @@
   $('log-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const text = logInput.value.trim();
-    if (!text) return;
+    if (!text || !currentUser) return;
     const now = new Date();
     logState.entries.unshift({
       id: 'g_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -3603,6 +3893,10 @@
     const st = computeChimeStatus(new Date());
     $('home-tt-meta').textContent = st.remain != null ? `${st.badge} · 残り ${formatCountdown(st.remain)}` : st.badge;
     const now = new Date();
+    if (!currentUser) {
+      $('home-log-meta').textContent = 'ログインして使う';
+      return;
+    }
     const todayCount = logState.entries.filter(e => e.day === dayKey(now)).length;
     $('home-log-meta').textContent = `連続 ${logStreak(now)}日 · 今日 ${todayCount}件`;
   }
@@ -3632,6 +3926,6 @@
   });
 })();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a70baf748b3a481b',t:'MTc5ODQwOTc0MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70baf748b3a481b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a70c06b82a92266a',t:'MTc5ODQxMzMxNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70c06b82a92266a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
