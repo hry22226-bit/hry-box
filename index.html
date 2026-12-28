@@ -1531,6 +1531,11 @@
   }
 
   .log-main { display: flex; flex-direction: column; gap: 18px; }
+  .log-danger { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+  .log-danger summary { font-size: 13px; color: var(--fg-muted); cursor: pointer; }
+  .log-danger-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .log-danger-form .field-input { height: 40px; font-size: 14px; }
+  .log-danger-note { font-size: 12px; color: var(--fg-muted); }
   #log-main.hidden, #log-auth.hidden { display: none; }
   .log-auth { max-width: 380px; width: 100%; margin: 24px auto 0; display: flex; flex-direction: column; gap: 12px; }
   .log-auth-form { display: flex; flex-direction: column; gap: 10px; }
@@ -2067,6 +2072,15 @@
         </form>
         <p class="log-hint" id="log-hint"></p>
         <div id="log-list" class="log-list"></div>
+        <details class="log-danger">
+          <summary>アカウントを削除</summary>
+          <form id="log-delete-form" class="log-danger-form" autocomplete="off">
+            <p class="log-danger-note">アカウントと、サーバー上のすべての記録を完全に削除します。この操作は取り消せません。</p>
+            <input type="password" class="field-input" id="delete-pass" maxlength="200" placeholder="パスワードを入力" aria-label="パスワード">
+            <p id="delete-error" class="log-auth-error" role="alert"></p>
+            <button type="submit" class="btn" id="delete-submit">削除する</button>
+          </form>
+        </details>
         </div>
       </div>
     </section>
@@ -3718,6 +3732,31 @@
     showToast('ログアウトしました');
   });
 
+  $('log-delete-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentUser || authBusy) return;
+    const pass = $('delete-pass').value;
+    const err = $('delete-error');
+    err.textContent = '';
+    if (!pass) { err.textContent = 'パスワードを入力してください'; return; }
+    const user = currentUser;
+    $('delete-submit').disabled = true;
+    try {
+      await api('/api/account', { method: 'DELETE', body: { password: pass } });
+    } catch (e2) {
+      $('delete-submit').disabled = false;
+      if (e2.status === 401) { expireSession('ログインの期限が切れました。もう一度ログインしてください'); return; }
+      err.textContent = e2.message;
+      return;
+    }
+    // Server copy is gone; remove this device's copy too.
+    store.set('st_log_' + user, null);
+    $('delete-pass').value = '';
+    $('delete-submit').disabled = false;
+    endSession();
+    showToast('アカウントを削除しました');
+  });
+
   window.addEventListener('online', () => {
     if (!currentUser) return;
     if (logState.dirty) pushLogs();
@@ -3926,6 +3965,6 @@
   });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a70c06b82a92266a',t:'MTc5ODQxMzMxNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a70c06b82a92266a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
